@@ -1,6 +1,6 @@
 'use strict';
 /* Bewerbungs-Spiele (Reiter „Spiele“)
-   · Anschreiben-Detektiv: Welcher Fehler vom Infoblatt steckt im Satz? (Sätze u. a. aus den CTE-Anschreiben)
+   · Anschreiben-Detektiv: Was ist das Problem am Satz? (Sätze u. a. aus den CTE-Anschreiben)
    · Lebenslauf-Doktor: In einem Lebenslauf stecken Fehler – antippen und behandeln
    · Anzeigen-Baukasten: Schnipsel den 5 Bausteinen zuordnen, danach den AGG-Stolperstein finden
    · Darf man das fragen? Zulässige und unzulässige Fragen in Personalfragebogen und Vorstellungsgespräch
@@ -14,12 +14,12 @@ function detView(arg) {
   const d = S.det;
   view().innerHTML = `<div class="top"><button class="iconbtn" onclick="location.hash='#/spiele'">${ico('back')}</button><h2>Anschreiben-Detektiv</h2></div>
   <div class="card nt-hero" style="text-align:center"><div class="artbox" style="max-width:230px;margin:0 auto">${Art.svg('brief')}</div>
-    <p style="margin:12px 0 0"><b>10 Sätze</b> aus Anschreiben und Lebensläufen – einige direkt aus den drei Bewerbungen bei der CTE. Welcher <b>Fehler vom Infoblatt</b> steckt drin? Oder ist der Satz <b>gut so</b>?</p>
+    <p style="margin:12px 0 0"><b>10 Sätze</b> aus Anschreiben und Lebensläufen – einige direkt aus den drei Bewerbungen bei der CTE. Was ist das <b>Problem</b> – und wie macht man es besser? Oder ist der Satz <b>gut so</b>?</p>
     <div class="statgrid" style="margin-top:14px"><div class="stat"><b>${d.n}</b><span>Runden</span></div><div class="stat"><b>${d.best}/10</b><span>Bestwert</span></div><div class="stat"><b>${d.ok}</b><span>richtig gesamt</span></div></div></div>
   <button class="btn primary big block" id="dets" style="margin-top:14px">🕵️ Ermittlung starten</button>
-  <button class="btn ghost block" id="detn" style="margin-top:8px">${ico('book')} Spickzettel: Fehler &amp; Tipps</button>`;
+  <button class="btn ghost block" id="detn" style="margin-top:8px">${ico('book')} Spickzettel: Zwischen den Zeilen lesen</button>`;
   $('#dets').onclick = detStart;
-  $('#detn').onclick = () => go('#/note/fehler');
+  $('#detn').onclick = () => go('#/note/zeilen');
 }
 function detStart() {
   const okOnes = shuffle(DET.filter(x => x[2] === 'ok')).slice(0, R(2, 3));
@@ -39,7 +39,7 @@ function detDraw() {
   view().innerHTML = `<div class="sbar"><button class="iconbtn" id="detx">${ico('x')}</button><div class="bar"><i style="width:${det.i / det.items.length * 100}%"></i></div><div class="cnt">${det.i + 1}/${det.items.length}</div></div>
     <div class="dscore"><span class="pts">🕵️ ${det.ok} richtig</span><span>${det.streak >= 2 ? `🔥 ${det.streak} in Folge` : ''}</span></div>
     <div class="qcard"><div class="letter"><div class="lsrc">${src}</div><div class="ltxt">„${txt}“</div></div>
-      <div class="q" style="margin-top:14px">Welcher Fehler steckt drin?</div>
+      <div class="q" style="margin-top:14px">Was ist das Problem?</div>
       <div class="opts" id="dopts">${det.opts.map((k, j) => `<button class="opt" data-k="${k}"><span class="lt">${'ABCD'[j]}</span><span>${k === 'ok' ? '✓ Gut so – kein Fehler' : FEHLER[k].n}</span></button>`).join('')}</div></div>
     <div class="actions" id="deta"></div>`;
   $('#detx').onclick = () => modal('Ermittlung beenden?', 'Die bisher gelösten Sätze bleiben gezählt.', [['Weiter', 'btn', null], ['Beenden', 'btn bad', () => { det.items = det.items.slice(0, det.i); detResult(); }]]);
@@ -55,7 +55,7 @@ function detDraw() {
     const tipK = right.find(x => x !== 'ok');
     $('#deta').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><b class="h">${ok ? pick(['Fall gelöst! 🕵️', 'Richtig erkannt! ✅', 'Scharf beobachtet! 🔎']) : 'Leider daneben'}</b>
       <div>${right[0] === 'ok' ? '<b>Gut so</b> – ' : `<b>${right.map(x => FEHLER[x].n).join('</b> bzw. <b>')}</b> – `}${why}</div>
-      ${tipK ? `<div class="sol">💡 Tipp vom Infoblatt: <b>${FEHLER[tipK].tip}</b></div>` : ''}</div>
+      ${tipK ? `<div class="sol">💡 Besser: <b>${FEHLER[tipK].tip}</b></div>` : ''}</div>
       <button class="btn primary big block" id="detnx">${det.i + 1 < det.items.length ? 'Nächster Satz' : 'Ergebnis ansehen'}</button>`;
     $('#detnx').onclick = () => { det.i++; det.opts = null; detDraw(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     setTimeout(() => $('#detnx') && $('#detnx').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
@@ -122,9 +122,9 @@ function cvView(arg) {
     <p style="margin:12px 0 0">Jonas Berger bewirbt sich als <b>Techniker Maschinenbau</b>. In seinem Lebenslauf stecken <b>4–5 Fehler</b> – Angaben, die nicht hineingehören, Lücken, Unordnung oder Formfehler. <b>Tippe die kranken Stellen an</b> und stell die Diagnose.</p>
     <div class="statgrid" style="margin-top:14px"><div class="stat"><b>${c.n}</b><span>Patienten</span></div><div class="stat"><b>${c.perfect}</b><span>fehlerfrei</span></div><div class="stat"><b>${c.found}</b><span>Fehler gefunden</span></div></div></div>
   <button class="btn primary big block" id="cvs" style="margin-top:14px">🩺 Sprechstunde starten</button>
-  <button class="btn ghost block" id="cvn" style="margin-top:8px">${ico('book')} Spickzettel: Lebenslauf</button>`;
+  <button class="btn ghost block" id="cvn" style="margin-top:8px">${ico('book')} Spickzettel: Mappe &amp; Lebenslauf</button>`;
   $('#cvs').onclick = cvStart;
-  $('#cvn').onclick = () => go('#/note/lebenslauf');
+  $('#cvn').onclick = () => go('#/note/mappe');
 }
 function cvStart() {
   const groups = shuffle(CV_GROUPS).slice(0, pick([4, 4, 5]));

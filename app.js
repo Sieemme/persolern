@@ -1,6 +1,7 @@
 'use strict';
 /* PersoLern – Lern-App Personalbeschaffung & Bewerbung (Beschaffung intern/extern · Stellenanzeige · zwischen den Zeilen lesen ·
-   Bewerbungsmappe · Anschreiben · Lebenslauf · Bewerberauswahl-Methoden · Nutzwertanalyse/Scoring-Tabelle · Fall CTE)
+   Bewerbung & Lebenslauf · Bewerberauswahl-Methoden · Scoring-Tabelle · Fall CTE)
+   Grundsatz: Verstehen statt auswendig lernen – Erklär-Karten mit Kernpunkten zum Abhaken, „Prüfung auf Papier“.
    Wiederholung nach dem Leitner-Prinzip: richtige Antworten wandern eine Box weiter (längere Pause),
    falsche zurück auf Box 0 und kommen in derselben Runde noch einmal dran.
    Scoring-Tabelle (rechnen, Fehler finden, Gewichtungs-Labor) → nwa.js · Bewerbungs-Spiele → play.js */
@@ -11,20 +12,20 @@ const STORE = 'persolern.v1';
 const IV = [0, 1, 2, 4, 8, 16, 35];             // Tage bis zur nächsten Wiederholung je Box
 const SIZES = { 5: 8, 10: 15, 15: 22 };          // Minuten → Karten
 const DAILY_GOAL = 15;
-const TYPE_LABEL = { flash: 'Karteikarte', mc: 'Auswahl', tf: 'Richtig / Falsch', cloze: 'Lückentext', match: 'Zuordnen', cat: 'Einordnen', multi: 'Mehrfachauswahl', say: '✍️ Wortlaut', type: '🔤 Fachbegriff' };
+const TYPE_LABEL = { flash: 'Karteikarte', mc: 'Auswahl', tf: 'Richtig / Falsch', match: 'Zuordnen', cat: 'Einordnen', multi: 'Mehrfachauswahl', say: '✍️ Erklären' };
 const PRIO = c => (c.z ? 1 : 0);                 // Ergänzungen zuletzt
 const CARD = Object.fromEntries(CARDS.map(c => [c.id, c]));
 const TOPIC = Object.fromEntries(TOPICS.map(t => [t.id, t]));
-const APP_VERSION = '1.1 · Stand 14.12.2026';
+const APP_VERSION = '2.0 · Stand 14.12.2026';
 
 // ───────────── Speicher ─────────────
 const defaults = () => ({
-  cards: {}, xp: 0, streak: { n: 0, last: null, best: 0 }, days: {}, best: { blitz: 0, exam: null }, kw: { n: 0, best: 0 }, badges: {},
+  cards: {}, xp: 0, streak: { n: 0, last: null, best: 0 }, days: {}, best: { blitz: 0, exam: null, paper: null }, badges: {},
   faden: {}, memo: { n: 0, best: 0 }, hidden: {}, saved: {},
   nwa: { n: 0, perfect: 0, cells: 0, ok: 0 }, fixd: {}, nfx: { n: 0, perfect: 0, found: 0 }, nsp: { n: 0, ok: 0, best: 0 }, lab: {}, own: null,
   det: { n: 0, ok: 0, best: 0 }, cvd: { n: 0, perfect: 0, found: 0 }, bk: { n: 0, perfect: 0, done: {} },
   fq: { n: 0, ok: 0, best: 0 }, et: { n: 0, ok: 0, best: 0, uni: 0 },
-  settings: { theme: 'auto', vibrate: true, mins: 5, extra: false, cover: false },
+  settings: { theme: 'auto', vibrate: true, mins: 5, extra: false },
 });
 let S = load();
 function load() {
@@ -32,7 +33,7 @@ function load() {
     const r = JSON.parse(localStorage.getItem(STORE));
     if (r) {
       const d = defaults();
-      return { ...d, ...r, streak: { ...d.streak, ...(r.streak || {}) }, settings: { ...d.settings, ...(r.settings || {}) }, best: { ...d.best, ...(r.best || {}) }, nwa: { ...d.nwa, ...(r.nwa || {}) }, fixd: { ...(r.fixd || {}) }, nfx: { ...d.nfx, ...(r.nfx || {}) }, nsp: { ...d.nsp, ...(r.nsp || {}) }, lab: { ...(r.lab || {}) }, det: { ...d.det, ...(r.det || {}) }, fq: { ...d.fq, ...(r.fq || {}) }, et: { ...d.et, ...(r.et || {}) }, cvd: { ...d.cvd, ...(r.cvd || {}) }, bk: { ...d.bk, ...(r.bk || {}), done: { ...((r.bk || {}).done || {}) } }, kw: { ...d.kw, ...(r.kw || {}) }, faden: { ...(r.faden || {}) }, hidden: { ...(r.hidden || {}) }, saved: { ...(r.saved || {}) }, memo: { ...d.memo, ...(r.memo || {}) }, badges: { ...(r.badges || {}) } };
+      return { ...d, ...r, streak: { ...d.streak, ...(r.streak || {}) }, settings: { ...d.settings, ...(r.settings || {}) }, best: { ...d.best, ...(r.best || {}) }, nwa: { ...d.nwa, ...(r.nwa || {}) }, fixd: { ...(r.fixd || {}) }, nfx: { ...d.nfx, ...(r.nfx || {}) }, nsp: { ...d.nsp, ...(r.nsp || {}) }, lab: { ...(r.lab || {}) }, det: { ...d.det, ...(r.det || {}) }, fq: { ...d.fq, ...(r.fq || {}) }, et: { ...d.et, ...(r.et || {}) }, cvd: { ...d.cvd, ...(r.cvd || {}) }, bk: { ...d.bk, ...(r.bk || {}), done: { ...((r.bk || {}).done || {}) } }, faden: { ...(r.faden || {}) }, hidden: { ...(r.hidden || {}) }, saved: { ...(r.saved || {}) }, memo: { ...d.memo, ...(r.memo || {}) }, badges: { ...(r.badges || {}) } };
     }
   } catch (e) { /* privat/gesperrt */ }
   return defaults();
@@ -48,39 +49,8 @@ const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 // [[Fachbegriff|Alternative]] → markiert anzeigen / als Klartext
 const plain = s => String(s == null ? '' : s).replace(/\[\[(.+?)\]\]/g, (_, t) => t.split('|')[0]);
 const fmt = s => String(s == null ? '' : s).replace(/\[\[(.+?)\]\]/g, (_, t) => `<mark class="kw">${t.split('|')[0]}</mark>`);
-const strip = h => plain(h).replace(/<br\s*\/?>/g, ' · ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const strip = h => plain(h).replace(/<br\s*\/?>|<\/li>\s*<li>/g, ' · ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const escH = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-// Eingaben vergleichen (Groß/klein, Umlaute, Bindestriche egal; kleine Tippfehler werden toleriert)
-const nrm = s => plain(s).replace(/<[^>]+>/g, ' ').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
-const n0 = s => nrm(s).replace(/[^a-z0-9]/g, '');
-const tok = s => nrm(s).split(/[^a-z0-9]+/).filter(t => t.length >= 2 || /\d/.test(t));
-function lev(a, b) {
-  if (a === b) return 0;
-  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
-  for (let i = 1; i <= a.length; i++) {
-    const cur = [i];
-    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    prev = cur;
-  }
-  return prev[b.length];
-}
-const near = (t, k) => t === k || (k.length >= 5 && Math.abs(t.length - k.length) <= 2 && lev(t, k) <= (k.length >= 10 ? 2 : 1));
-function matchTerm(input, alts) {
-  const v = n0(input); if (!v) return { ok: false };
-  for (let k = 0; k < alts.length; k++) if (v === n0(alts[k])) return { ok: true, k, typo: false };
-  for (let k = 0; k < alts.length; k++) { const a = n0(alts[k]); if (a.length >= 5 && lev(v, a) <= (a.length >= 12 ? 2 : 1)) return { ok: true, k, typo: true }; }
-  for (let k = 0; k < alts.length; k++) { const a = n0(alts[k]); if (a.length >= 6 && v.includes(a) && v.length <= a.length + 16) return { ok: true, k, typo: false }; }
-  return { ok: false };
-}
-// Wortlaut prüfen: welche [[Schlüsselwörter]] stecken im eigenen Text?
-function kwCheck(answer, typed) {
-  const tt = tok(typed), joined = tt.join('');
-  const kws = [...String(answer).matchAll(/\[\[(.+?)\]\]/g)].map(m => m[1].split('|'));
-  const hit = kws.map(alts => alts.some(alt => { const ks = tok(alt); return ks.length > 0 && ks.every(k => joined.includes(k) || tt.some(t => near(t, k))); }));
-  return { kws, hit, n: hit.filter(Boolean).length };
-}
-const markAns = (a, hit) => { let k = 0; return String(a).replace(/\[\[(.+?)\]\]/g, (_, t) => { const h = hit ? hit[k++] : null; return `<mark class="kw${h === true ? ' hit' : h === false ? ' miss' : ''}">${t.split('|')[0]}</mark>`; }); };
-
 const ICONS = {
   home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   book: '<path d="M4 5a2 2 0 0 1 2-2h5v17H6a2 2 0 0 0-2 2z"/><path d="M20 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z"/>',
@@ -157,8 +127,8 @@ const BADGES = [
   { id: 'serie3', e: '🔥', n: 'Dranbleiber:in', d: '3 Tage in Folge', t: () => (S.streak.best || 0) >= 3 },
   { id: 'serie7', e: '☄️', n: 'Wochenserie', d: '7 Tage in Folge', t: () => (S.streak.best || 0) >= 7 },
   { id: 'faden', e: '🗺️', n: 'Durchblicker:in', d: 'alle Stationen des roten Fadens', t: () => FADEN.every(s => S.faden[s.id]) },
-  { id: 'wort', e: '✍️', n: 'Wortgetreu', d: 'jede Wortlaut-Karte 1× gekonnt', t: () => CARDS.filter(c => c.t === 'say' && shown(c)).every(c => st(c.id).ok > 0) },
-  { id: 'fach', e: '🔤', n: 'Fachbegriff-Profi', d: 'alle Fachbegriff-Karten sitzen', t: () => { const s = topicStats(CARDS.filter(c => c.t === 'type' && shown(c))); return s.total > 0 && s.l2 + s.l3 >= s.total; } },
+  { id: 'erklaer', e: '✍️', n: 'Erklär-Profi', d: 'jede Erklär-Karte 1× gekonnt', t: () => CARDS.filter(c => c.t === 'say' && shown(c)).every(c => st(c.id).ok > 0) },
+  { id: 'papier', e: '📄', n: 'Aufs Blatt gebracht', d: 'Prüfung auf Papier mit mind. 80 %', t: () => (S.best.paper || 0) >= 80 },
   { id: 'rechner', e: '🧮', n: 'Rechenkünstler:in', d: '5 Scoring-Aufgaben gerechnet', t: () => S.nwa.n >= 5 },
   { id: 'perfekt', e: '🎯', n: 'Volltreffer', d: 'Scoring-Aufgabe fehlerfrei ohne 💡', t: () => S.nwa.perfect >= 1 },
   { id: 'unterricht', e: '🏫', n: 'Nachgerechnet', d: 'CTE-Tabelle gerechnet und den Fehler im Blatt gefunden', t: () => S.fixd.cte != null && S.fixd.ctef != null },
@@ -170,15 +140,12 @@ const BADGES = [
   { id: 'baukasten', e: '🧱', n: 'Anzeigen-Architekt:in', d: `alle ${ADS.length} Anzeigen gebaut`, t: () => ADS.every(a => S.bk.done[a.id]) },
   { id: 'fragen', e: '🗣️', n: 'Fair gefragt', d: '„Darf man das fragen?“ mit 10 von 10', t: () => S.fq.best >= 10 },
   { id: 'etest', e: '🔢', n: 'Test bestanden', d: 'Einstellungstest mit mind. 9 von 10', t: () => S.et.best >= 9 },
-  { id: 'etuni', e: '📋', n: 'Testblatt geknackt', d: 'das ganze Testblatt der Präsentation richtig', t: () => S.et.uni >= ETEST.length + 1 },
-  { id: 'memo', e: '🃏', n: 'Begriffe-Ass', d: 'Memory in höchstens 9 Zügen', t: () => S.memo.best > 0 && S.memo.best <= 9 },
+  { id: 'memo', e: '🃏', n: 'Memory-Ass', d: 'Memory in höchstens 9 Zügen', t: () => S.memo.best > 0 && S.memo.best <= 9 },
   { id: 'alle', e: '🧭', n: 'Entdecker:in', d: `alle ${TOPICS.length} Themen geübt`, t: () => TOPICS.every(tp => CARDS.some(c => c.topic === tp.id && st(c.id).n > 0)) },
   { id: 'wissen', e: '🧠', n: 'Wissensriese', d: 'die Hälfte aller Karten sitzt', t: () => { const s = topicStats(eligible()); return s.l2 + s.l3 >= s.total / 2; } },
-  { id: 'kw1', e: '🧩', n: 'Rätselfan', d: '1 Kreuzworträtsel gelöst', t: () => S.kw.n >= 1 },
-  { id: 'kw5', e: '👑', n: 'Rätselprofi', d: '5 Kreuzworträtsel gelöst', t: () => S.kw.n >= 5 },
   { id: 'blitz', e: '⚡', n: 'Blitzmerker:in', d: '25 Punkte in der Blitzrunde', t: () => S.best.blitz >= 25 },
-  { id: 'exam2', e: '📝', n: 'Prüfungsreif', d: 'Prüfung mit mind. 81 %', t: () => (S.best.exam || 0) >= 81 },
-  { id: 'exam1', e: '🏆', n: 'Bestnote', d: 'Prüfung mit mind. 92 %', t: () => (S.best.exam || 0) >= 92 },
+  { id: 'exam2', e: '📝', n: 'Prüfungsreif', d: 'Schnelltest mit mind. 81 %', t: () => (S.best.exam || 0) >= 81 },
+  { id: 'exam1', e: '🏆', n: 'Bestnote', d: 'Schnelltest mit mind. 92 %', t: () => (S.best.exam || 0) >= 92 },
   { id: 'lvl5', e: '🌟', n: 'Level 5', d: 'Level 5 erreicht', t: () => lvlOf(S.xp).l >= 5 },
 ];
 function checkBadges() {
@@ -216,8 +183,33 @@ function startExam({ topics, title } = {}) {
   CARDS.filter(c => !S.hidden[c.id] && !c.z && !['flash', 'say'].includes(c.t) && (!topics || topics.includes(c.topic))).forEach(c => (byTopic[c.topic] = byTopic[c.topic] || []).push(c.id));
   const lists = Object.values(byTopic).map(l => shuffle(l)), queue = [];
   while (queue.length < 20 && lists.some(l => l.length)) shuffle(lists).forEach(l => { if (l.length && queue.length < 20) queue.push(l.pop()); });
-  sess = { kind: 'exam', ka: !!topics, title: title || 'Prüfungssimulation', queue: shuffle(queue), i: 0, total: queue.length, res: [], again: new Set(), xp: 0, start: Date.now() };
+  sess = { kind: 'exam', ka: !!topics, title: title || 'Schnelltest', queue: shuffle(queue), i: 0, total: queue.length, res: [], again: new Set(), xp: 0, start: Date.now() };
   go('#/learn');
+}
+
+// Prüfung auf Papier: 5 Erklär-Fragen aus verschiedenen Prüfungsbereichen – die Kernpunkte hakt man selbst ab
+const PAPER_N = 5;
+function startPaper() {
+  const queue = [];
+  shuffle(STOFF).forEach(x => {
+    if (queue.length >= PAPER_N) return;
+    const l = shuffle(CARDS.filter(c => c.t === 'say' && !S.hidden[c.id] && x.topics.includes(c.topic) && !queue.includes(c.id))).sort((a, b) => st(a.id).b - st(b.id).b);
+    if (l.length) queue.push(l[0].id);
+  });
+  if (!queue.length) { toast('Keine Erklär-Karten gefunden'); return; }
+  sess = { kind: 'paper', title: 'Prüfung auf Papier', queue, i: 0, total: queue.length, res: [], again: new Set(), xp: 0, start: Date.now() };
+  go('#/learn');
+}
+function papierView() {
+  const b = S.best.paper;
+  view().innerHTML = `<div class="top"><button class="iconbtn" onclick="history.back()">${ico('back')}</button><h2>Prüfung auf Papier</h2></div>
+  <div class="card nt-hero"><div class="artbox" style="max-width:220px;margin:0 auto">${Art.svg('pruefung')}</div>
+    <p style="margin:12px 0 0"><b>So läuft die echte Prüfung:</b> Du bekommst eine Frage und schreibst auf, was du weißt. Die Lehrerin achtet auf die <b>Idee</b>, nicht auf den genauen Fachbegriff.</p>
+    <ol class="steps"><li>${PAPER_N} offene Fragen aus verschiedenen Prüfungsthemen</li><li>Antwort in Stichpunkten aufschreiben – ins Feld oder auf echtes Papier</li><li>Lösung aufdecken und ehrlich abhaken, welche Kernpunkte drin waren</li><li>Am Ende: Note und die Ideen, die noch gefehlt haben</li></ol>
+    <div class="statgrid" style="margin-top:14px"><div class="stat"><b>${PAPER_N}</b><span>Fragen</span></div><div class="stat"><b>${b != null ? b + '%' : '–'}</b><span>Bestwert</span></div><div class="stat"><b>${CARDS.filter(c => c.t === 'say').length}</b><span>Erklär-Fragen</span></div></div></div>
+  <button class="btn primary big block" id="pgo" style="margin-top:14px">✍️ Prüfung starten</button>
+  <p class="muted" style="text-align:center;font-size:.8rem;margin-top:10px">Tipp: Stell dir einen Timer auf 15 Minuten – wie in der echten Prüfung.</p>`;
+  $('#pgo').onclick = startPaper;
 }
 
 // ───────────── Router ─────────────
@@ -225,12 +217,12 @@ const view = () => $('#view');
 function go(h) { if (location.hash === h) route(); else location.hash = h; }
 function route() {
   const [name, arg] = location.hash.replace(/^#\/?/, '').split('/');
-  const focus = ['learn', 'blitz'].includes(name) || (['kreuz', 'memory', 'naufg', 'nfix', 'nsprint', 'detektiv', 'cvdoc', 'baukasten', 'fragen', 'etest'].includes(name) && arg === 'run') || (name === 'faden' && !!arg);
+  const focus = ['learn', 'blitz'].includes(name) || (['memory', 'naufg', 'nfix', 'nsprint', 'detektiv', 'cvdoc', 'baukasten', 'fragen', 'etest'].includes(name) && arg === 'run') || (name === 'faden' && !!arg);
   $('#app').classList.toggle('focus', focus);
-  const tab = { topic: 'topics', cards: 'topics', note: 'notes', kreuz: 'spiele', blitz: 'spiele', memory: 'spiele', detektiv: 'spiele', cvdoc: 'spiele', baukasten: 'spiele', fragen: 'spiele', etest: 'spiele', naufg: 'scoring', nfix: 'scoring', nsprint: 'scoring', labor: 'scoring', eigene: 'scoring', faden: 'home', learn: 'home', merk: 'home', hidden: 'me' }[name] || name || 'home';
+  const tab = { topic: 'topics', cards: 'topics', note: 'notes', papier: 'spiele', blitz: 'spiele', memory: 'spiele', detektiv: 'spiele', cvdoc: 'spiele', baukasten: 'spiele', fragen: 'spiele', etest: 'spiele', naufg: 'scoring', nfix: 'scoring', nsprint: 'scoring', labor: 'scoring', eigene: 'scoring', faden: 'home', learn: 'home', merk: 'home', hidden: 'me' }[name] || name || 'home';
   document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
   clearInterval(blitz.timer);
-  const r = { '': home, home, topics, topic, cards: cardList, notes, note, me, learn: learnView, blitz: blitzView, spiele, kreuz: kwView, faden: fadenView, memory: memView, merk, hidden: hiddenView, scoring: scoringView, naufg: naufgView, nfix: nfixView, nsprint: nsprintView, labor: laborView, eigene: eigeneView, detektiv: detView, cvdoc: cvView, baukasten: bkView, fragen: fqView, etest: etView }[name || ''] || home;
+  const r = { '': home, home, topics, topic, cards: cardList, notes, note, me, learn: learnView, blitz: blitzView, spiele, papier: papierView, faden: fadenView, memory: memView, merk, hidden: hiddenView, scoring: scoringView, naufg: naufgView, nfix: nfixView, nsprint: nsprintView, labor: laborView, eigene: eigeneView, detektiv: detView, cvdoc: cvView, baukasten: bkView, fragen: fqView, etest: etView }[name || ''] || home;
   r(arg);
   if (!focus) window.scrollTo(0, 0);
 }
@@ -248,7 +240,7 @@ function home() {
   <div class="top"></div>
   <section class="hero">
     <div class="row" style="align-items:flex-start;position:relative;z-index:1">
-      <div class="grow"><div class="hello">${hi}! 👋</div><h1>Mein <span>Bewerbungsheft</span></h1><div class="muted" style="font-size:.85rem;margin-top:2px">Personalbeschaffung · Stellenanzeige · Bewerbung · Scoring</div></div>
+      <div class="grow"><div class="hello">${hi}! 👋</div><h1>Mein <span>Bewerbungsheft</span></h1><div class="muted" style="font-size:.85rem;margin-top:2px">Verstehen statt auswendig lernen – die Idee zählt</div></div>
       <div class="streak ${streak ? '' : 'off'}">${ico('flame')}${streak}</div>
     </div>
     <div class="ringrow">${ring(ts.mastery, 'Wissen')}
@@ -258,22 +250,21 @@ function home() {
     <div class="seg" id="mins">${[5, 10, 15].map(m => `<button data-m="${m}" class="${S.settings.mins === m ? 'on' : ''}">${m} Min · ${SIZES[m]}</button>`).join('')}</div>
   </section>
   ${fadenCta()}
-  ${scoringCta()}
+  ${paperCta()}
   ${stoffBox()}
+  ${scoringCta()}
   ${merkCta()}
 
   <div class="card dyk"><div class="ic">💡</div><div class="grow"><div class="lbl">Wusstest du?</div><p id="tip">${fmt(TIPS[tipI])}</p></div><button class="iconbtn" id="tipn" aria-label="nächster Tipp" style="width:34px;height:34px">›</button></div>
 
   <div class="sec-title">Üben, spielen, prüfen</div>
   <div class="tiles">
-    <button class="tile" data-go="#/naufg"><div class="ti c3"><span class="emo">🧮</span></div><b>Scoring-Aufgabe</b><span>Gewichtung · Punkte, Summe, Entscheidung${S.nwa.n ? ` · ${S.nwa.n} gerechnet` : ''}</span></button>
-    <button class="tile" data-go="#/detektiv"><div class="ti c4"><span class="emo">🕵️</span></div><b>Anschreiben-Detektiv</b><span>Welcher Fehler vom Infoblatt steckt im Satz?${S.det.n ? ` · Bestwert ${S.det.best}/10` : ''}</span></button>
-    <button class="tile" data-go="exam"><div class="ti c1">${ico('exam')}</div><b>Prüfung simulieren</b><span>20 Fragen, Note am Ende${S.best.exam != null ? ` · Bestwert ${S.best.exam}%` : ''}</span></button>
-    <button class="tile" data-go="#/cvdoc"><div class="ti c5"><span class="emo">🩺</span></div><b>Lebenslauf-Doktor</b><span>Fehler im Lebenslauf finden und erklären</span></button>
-    <button class="tile" data-go="#/baukasten"><div class="ti c6"><span class="emo">🧱</span></div><b>Anzeigen-Baukasten</b><span>5 Bausteine zusammensetzen + AGG-Check</span></button>
+    <button class="tile" data-go="#/detektiv"><div class="ti c4"><span class="emo">🕵️</span></div><b>Anschreiben-Detektiv</b><span>Was ist das Problem am Satz?${S.det.n ? ` · Bestwert ${S.det.best}/10` : ''}</span></button>
+    <button class="tile" data-go="#/cvdoc"><div class="ti c5"><span class="emo">🩺</span></div><b>Lebenslauf-Doktor</b><span>Was gehört nicht hinein – und warum?</span></button>
+    <button class="tile" data-go="#/fragen"><div class="ti c1"><span class="emo">🗣️</span></div><b>Darf man das fragen?</b><span>Erlaubt oder tabu im Vorstellungsgespräch${S.fq.n ? ` · Bestwert ${S.fq.best}/10` : ''}</span></button>
+    <button class="tile" data-go="exam"><div class="ti c3">${ico('exam')}</div><b>Schnelltest</b><span>20 Fragen zum Ankreuzen, Note am Ende${S.best.exam != null ? ` · Bestwert ${S.best.exam}%` : ''}</span></button>
+    <button class="tile" data-go="#/baukasten"><div class="ti c6"><span class="emo">🧱</span></div><b>Anzeigen-Baukasten</b><span>Eine Anzeige zusammensetzen + Fairness-Check</span></button>
     <button class="tile" data-go="#/labor"><div class="ti c2"><span class="emo">⚗️</span></div><b>Gewichtungs-Labor</b><span>Wer gewinnt, wenn du anders gewichtest?</span></button>
-    <button class="tile" data-go="#/fragen"><div class="ti c1"><span class="emo">🗣️</span></div><b>Darf man das fragen?</b><span>Zulässig oder unzulässig – Fragebogen und Gespräch${S.fq.n ? ` · Bestwert ${S.fq.best}/10` : ''}</span></button>
-    <button class="tile" data-go="#/etest"><div class="ti c3"><span class="emo">🔢</span></div><b>Einstellungstest</b><span>Zahlenreihen wie in der Präsentation – mit Stoppuhr</span></button>
   </div>
 
   <div class="sec-title">Heute</div>
@@ -292,6 +283,7 @@ function home() {
   $('#bdg').onclick = () => go('#/me');
   $('#fcta').onclick = () => go('#/faden');
   $('#scta').onclick = () => go('#/scoring');
+  $('#pcta').onclick = () => go('#/papier');
   view().querySelectorAll('[data-stoff]').forEach(b => b.onclick = () => { const x = STOFF.find(y => y.id === b.dataset.stoff); startLearn({ pool: CARDS.filter(c => x.topics.includes(c.topic)), title: x.t, n: 12 }); });
   checkBadges();
 }
@@ -307,11 +299,12 @@ function topics() {
 function topic(id) {
   const t = TOPIC[id]; if (!t) return go('#/topics');
   const cards = CARDS.filter(c => c.topic === id && shown(c)), s = topicStats(cards), nh = CARDS.filter(c => c.topic === id && S.hidden[c.id]).length;
-  const calc = { nwa: '🧮 Scoring-Tabelle rechnen', fall: '🏫 Die CTE-Tabelle selbst nachrechnen', fehler: '🕵️ Anschreiben-Detektiv spielen', zeilen: '🕵️ Anschreiben-Detektiv spielen', lebenslauf: '🩺 Lebenslauf-Doktor spielen', anz: '🧱 Anzeigen-Baukasten', auswahl: '🗣️ Darf man das fragen?' }[id];
+  const calc = { nwa: '🧮 Scoring-Tabelle rechnen', fall: '🏫 Die CTE-Tabelle selbst nachrechnen', zeilen: '🕵️ Anschreiben-Detektiv spielen', mappe: '🩺 Lebenslauf-Doktor spielen', anz: '🧱 Anzeigen-Baukasten', auswahl: '🗣️ Darf man das fragen?' }[id];
   view().innerHTML = `<div class="top"><button class="iconbtn" onclick="history.back()">${ico('back')}</button><h2>${t.name}</h2></div>
   <div class="card topic-hero"><div class="artbox">${Art.svg(t.art)}</div><p>${t.desc}</p>
     <div class="ringrow" style="justify-content:center;margin:14px 0 6px">${ring(s.mastery, 'Wissen', 86)}<div class="kpis" style="max-width:240px"><div class="kpi"><b>${s.total}</b><span>Karten</span></div><div class="kpi"><b>${s.due}</b><span>fällig</span></div><div class="kpi"><b>${s.neu}</b><span>neu</span></div></div></div>
     ${mbar(s)}<div style="margin-top:8px">${legend}</div></div>
+  ${kern(id)}
   <div class="stack" style="margin-top:14px">
     <button class="btn primary big block" id="tl">${ico('play')} ${s.due || s.neu ? 'Thema lernen' : 'Thema wiederholen'}</button>
     <div class="btngrid"><button class="btn" id="ta">Alle ${s.total} üben</button><button class="btn" id="tn">${ico('book')} Spickzettel</button></div>
@@ -322,11 +315,11 @@ function topic(id) {
   $('#ta').onclick = () => startLearn({ topic: id, all: true });
   $('#tn').onclick = () => go('#/note/' + TOPIC_NOTE[id]);
   $('#tc').onclick = () => go('#/cards/' + id);
-  const trx = $('#trx'); if (trx) trx.onclick = () => id === 'fall' ? naStart('cte') : go({ nwa: '#/scoring', fehler: '#/detektiv', zeilen: '#/detektiv', lebenslauf: '#/cvdoc', anz: '#/baukasten', auswahl: '#/fragen' }[id]);
+  const trx = $('#trx'); if (trx) trx.onclick = () => id === 'fall' ? naStart('cte') : go({ nwa: '#/scoring', zeilen: '#/detektiv', mappe: '#/cvdoc', anz: '#/baukasten', auswahl: '#/fragen' }[id]);
 }
 function answerText(c) {
-  if (c.t === 'flash' || c.t === 'say') return fmt(c.a);
-  if (c.t === 'type') return c.ans.map(g => `<b>${g[0]}</b>`).join(' · ');
+  if (c.t === 'flash') return fmt(c.a);
+  if (c.t === 'say') return `<ul class="ptl">${c.pts.map(p => `<li>${fmt(p)}</li>`).join('')}</ul>`;
   if (c.t === 'tf') return `<b>${c.c ? 'Richtig' : 'Falsch'}</b>${c.x ? ' – ' + fmt(c.x) : ''}`;
   if (c.t === 'match') return c.pairs.map(p => `<b>${p[0]}</b> → ${p[1]}`).join('<br>');
   if (c.t === 'multi') return c.items.filter(it => it[1]).map(it => `✓ ${it[0]}`).join('<br>');
@@ -336,7 +329,7 @@ function answerText(c) {
 // Eine Karte in Listen: Frage, Antwort und die Knöpfe Merken / Ausblenden
 function cardItem(c) {
   const cols = ['var(--b0)', 'var(--b0)', 'var(--b1)', 'var(--b2)', 'var(--b3)'], hid = !!S.hidden[c.id], sv = !!S.saved[c.id];
-  return `<div class="ci${hid ? ' off' : ''}" data-ci="${c.id}"><div class="cq"><span class="boxdot" style="background:${cols[level(c.id) + 1]}"></span>${c.t === 'say' ? '<span class="chip-s">✍️</span>' : c.t === 'type' ? '<span class="chip-s">🔤</span>' : ''}${c.z ? '<span class="chip-s z">Ergänzung</span>' : ''}${c.t === 'cloze' ? c.q.replace('___', '<span class="blank">…</span>') : fmt(c.q)}</div><div class="ca">${answerText(c)}</div>
+  return `<div class="ci${hid ? ' off' : ''}" data-ci="${c.id}"><div class="cq"><span class="boxdot" style="background:${cols[level(c.id) + 1]}"></span>${c.t === 'say' ? '<span class="chip-s">✍️</span>' : ''}${c.z ? '<span class="chip-s z">Ergänzung</span>' : ''}${fmt(c.q)}</div><div class="ca">${answerText(c)}</div>
     <div class="ctools"><button class="ctool${sv ? ' on' : ''}" data-save="${c.id}">🔖 ${sv ? 'Gemerkt' : 'Merken'}</button><button class="ctool hid${hid ? ' on' : ''}" data-hide="${c.id}">${hid ? '↩️ Wieder einblenden' : '🚫 Nicht mehr zeigen'}</button></div></div>`;
 }
 function bindCardTools(rerender) {
@@ -370,10 +363,10 @@ function hiddenView() {
   bindCardTools(() => { hiddenView(); window.scrollTo(0, y); });
 }
 
-// ───────────── Spickzettel = Mitschrift (mit Abdeck-Modus) ─────────────
+// ───────────── Spickzettel: Idee → das Wichtigste → Musterantwort ─────────────
 function notes() {
   view().innerHTML = `<div class="top"><h2>Spickzettel</h2></div>
-  <p class="muted" style="font-size:.86rem;margin:0 4px 12px">Die Unterlagen sauber aufbereitet – Infoblatt Bewerbungsmappe, Präsentation zur Bewerberauswahl, Scoring-Tabelle aus dem Unterricht und der Fall CTE. Tipp: Mit <b>🙈 Abdecken</b> verschwinden die Fachbegriffe, und du sagst sie selbst auf.</p>
+  <p class="muted" style="font-size:.86rem;margin:0 4px 12px">Jedes Thema auf einen Blick: erst <b>die Idee</b>, dann <b>das Wichtigste</b> – und unten eine <b>Musterantwort</b>, wie du es in der Prüfung aufs Blatt bringst. Genaue Fachbegriffe musst du nicht auswendig können.</p>
   <div class="tlist">${NOTES.map(n => `<button class="titem" data-n="${n.id}"><div class="thumb">${Art.svg(n.art)}</div><div class="grow"><b>${n.title}</b></div></button>`).join('')}</div>`;
   view().querySelectorAll('[data-n]').forEach(b => b.onclick = () => go('#/note/' + b.dataset.n));
 }
@@ -382,26 +375,20 @@ const RX_NOTE = {
   fall: ['🏫 Die CTE-Tabelle selbst nachrechnen', () => naStart('cte')],
   anz: ['🧱 Anzeigen-Baukasten', () => go('#/baukasten')],
   zeilen: ['🕵️ Anschreiben-Detektiv spielen', () => go('#/detektiv')],
-  fehler: ['🕵️ Anschreiben-Detektiv spielen', () => go('#/detektiv')],
-  lebenslauf: ['🩺 Lebenslauf-Doktor spielen', () => go('#/cvdoc')],
+  mappe: ['🩺 Lebenslauf-Doktor spielen', () => go('#/cvdoc')],
   auswahl: ['🗣️ Darf man das fragen? – spielen', () => go('#/fragen')],
 };
 function note(id) {
   const i = NOTES.findIndex(n => n.id === id); if (i < 0) return go('#/notes');
-  const n = NOTES[i], prev = NOTES[i - 1], nxt = NOTES[i + 1], cov = S.settings.cover;
+  const n = NOTES[i], prev = NOTES[i - 1], nxt = NOTES[i + 1];
   const tid = Object.keys(TOPIC_NOTE).find(k => TOPIC_NOTE[k] === id);
   view().innerHTML = `<div class="top"><button class="iconbtn" onclick="location.hash='#/notes'">${ico('back')}</button><h2>${n.title}</h2></div>
-  <div class="coverbar"><button class="btn${cov ? ' primary' : ''}" id="cov">🙈 ${cov ? 'Abdecken: an' : 'Fachbegriffe abdecken'}</button>${cov ? '<button class="btn ghost" id="covall">alle aufdecken</button>' : ''}</div>
-  ${cov ? '<p class="muted covhint">Tippe auf ein verdecktes Feld, um es aufzudecken – wie mit der Hand abdecken.</p>' : ''}
-  <article class="note${cov ? ' cover' : ''}" id="nt">${fmt(n.html())}</article>
+  <article class="note" id="nt">${fmt(n.html())}</article>
   ${tid ? `<button class="btn primary block" style="margin-top:16px" id="nl">${ico('play')} Dieses Thema abfragen</button>` : ''}
   ${RX_NOTE[id] ? `<button class="btn block" style="margin-top:10px" id="nrx">${RX_NOTE[id][0]}</button>` : ''}
   <div class="btngrid" style="margin-top:10px">${prev ? `<button class="btn" data-n="${prev.id}">← ${prev.title}</button>` : '<span></span>'}${nxt ? `<button class="btn" data-n="${nxt.id}">${nxt.title} →</button>` : ''}</div>`;
   view().querySelectorAll('[data-n]').forEach(b => b.onclick = () => go('#/note/' + b.dataset.n));
   if (tid) $('#nl').onclick = () => startLearn({ topic: tid, n: 12 });
-  $('#cov').onclick = () => { S.settings.cover = !S.settings.cover; save(); const y = window.scrollY; note(id); window.scrollTo(0, y); };
-  const ca = $('#covall'); if (ca) ca.onclick = () => view().querySelectorAll('#nt mark.kw').forEach(m => m.classList.add('open'));
-  $('#nt').onclick = e => { const m = e.target.closest('mark.kw'); if (m && $('#nt').classList.contains('cover')) { m.classList.toggle('open'); vib(5); } };
   if (RX_NOTE[id]) $('#nrx').onclick = RX_NOTE[id][1];
 }
 
@@ -414,11 +401,11 @@ function learnView() {
   if (!sess) return go('#/');
   if (sess.done) return showResult();
   if (sess.i >= sess.queue.length) { sess.done = true; return showResult(); }
-  const c = CARD[sess.queue[sess.i]], exam = sess.kind === 'exam', isNew = st(c.id).n === 0;
+  const c = CARD[sess.queue[sess.i]], exam = sess.kind === 'exam', paper = sess.kind === 'paper', isNew = st(c.id).n === 0;
   view().innerHTML = `<div class="sbar"><button class="iconbtn" id="qx">${ico('x')}</button><div class="bar"><i style="width:${sess.i / sess.queue.length * 100}%"></i></div><div class="cnt">${Math.min(sess.i + 1, sess.queue.length)}/${sess.queue.length}</div></div>
-    <div class="qcard"><div class="qmeta"><span class="chip type${c.t === 'say' || c.t === 'type' ? ' hot' : ''}">${TYPE_LABEL[c.t]}</span><span class="chip">${TOPIC[c.topic].name}</span>${isNew && !exam ? '<span class="chip new">neu</span>' : ''}${c.z ? '<span class="chip z">Ergänzung</span>' : ''}</div>
+    <div class="qcard"><div class="qmeta"><span class="chip type${c.t === 'say' ? ' hot' : ''}">${paper ? `✍️ Frage ${sess.i + 1}` : TYPE_LABEL[c.t]}</span><span class="chip">${TOPIC[c.topic].name}</span>${isNew && !exam && !paper ? '<span class="chip new">neu</span>' : ''}${c.z ? '<span class="chip z">Ergänzung</span>' : ''}</div>
     <div id="body"></div></div>
-    <div class="cardtools"><button class="ctool${S.saved[c.id] ? ' on' : ''}" id="cmark">🔖 ${S.saved[c.id] ? 'Gemerkt' : 'Für später merken'}</button>${exam ? '' : '<button class="ctool hid" id="chide">🚫 Nicht mehr zeigen</button>'}</div>
+    <div class="cardtools"><button class="ctool${S.saved[c.id] ? ' on' : ''}" id="cmark">🔖 ${S.saved[c.id] ? 'Gemerkt' : 'Für später merken'}</button>${exam || paper ? '' : '<button class="ctool hid" id="chide">🚫 Nicht mehr zeigen</button>'}</div>
     <div class="actions" id="act"></div>`;
   $('#qx').onclick = quitSess;
   $('#cmark').onclick = () => {
@@ -434,21 +421,21 @@ function learnView() {
     toast('🚫 Kommt nicht mehr dran · <u>Rückgängig</u>', 4500, () => { delete S.hidden[c.id]; save(); toast('↩️ Karte ist wieder dabei'); });
     learnView(); window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-  const done = (ok, q) => onAnswer(c, ok, q);
-  ({ flash: rFlash, say: rSay, type: rType, mc: rMC, tf: rTF, cloze: rCloze, match: rMatch, cat: rCat, multi: rMulti })[c.t](c, $('#body'), $('#act'), done, exam);
+  const done = (ok, q, more) => onAnswer(c, ok, q, more);
+  ({ flash: rFlash, say: rSay, mc: rMC, tf: rTF, match: rMatch, cat: rCat, multi: rMulti })[c.t](c, $('#body'), $('#act'), done, exam);
 }
-function onAnswer(c, ok, q) {
-  const exam = sess.kind === 'exam';
+function onAnswer(c, ok, q, more) {
+  const exam = sess.kind === 'exam', paper = sess.kind === 'paper';
   if (q === undefined) q = ok ? 2 : 0;
   if (!exam) {
     rate(c.id, q);
     const gain = ok ? (q === 1 ? 6 : 10) : 2; sess.xp += gain; addXP(gain); flyXP('+' + gain);
-    if (!ok && !sess.again.has(c.id)) { sess.again.add(c.id); sess.queue.splice(Math.min(sess.queue.length, sess.i + 4), 0, c.id); }
+    if (!ok && !paper && !sess.again.has(c.id)) { sess.again.add(c.id); sess.queue.splice(Math.min(sess.queue.length, sess.i + 4), 0, c.id); }
   } else {
     logAnswer(ok);
     if (!ok) { const s = { ...st(c.id) }; s.b = 0; s.d = Date.now(); s.bad++; s.n = Math.max(1, s.n); S.cards[c.id] = s; save(); }
   }
-  if (!sess.res.some(r => r.id === c.id)) sess.res.push({ id: c.id, ok });
+  if (!sess.res.some(r => r.id === c.id)) sess.res.push({ id: c.id, ok, ...(more || {}) });
   vib(ok ? 12 : [30, 40, 30]);
 }
 function next() { sess.i++; learnView(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -459,8 +446,8 @@ function feedback(act, c, ok, exam, extra = '') {
   $('#nx').onclick = next;
   setTimeout(() => $('#nx') && $('#nx').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
 }
-function rateButtons(act, c, done, sug = -1) {
-  act.innerHTML = `<div class="muted" style="text-align:center;font-size:.85rem">Wie gut konntest du es?</div><div class="rate">
+function rateButtons(act, c, done, sug = -1, head = '') {
+  act.innerHTML = `${head}<div class="muted" style="text-align:center;font-size:.85rem">Wie gut konntest du es?</div><div class="rate">
     <button class="btn bad${sug === 0 ? ' sug' : ''}" data-q="0">Nochmal<small>nicht gekonnt</small></button>
     <button class="btn warn${sug === 1 ? ' sug' : ''}" data-q="1">Teilweise<small>mit Lücken</small></button>
     <button class="btn good${sug === 2 ? ' sug' : ''}" data-q="2">Gekonnt<small>${IV[Math.min(6, st(c.id).b + 1)]} Tag(e) Pause</small></button></div>`;
@@ -471,49 +458,30 @@ function rFlash(c, body, act, done) {
   act.innerHTML = `<button class="btn primary big block" id="rv">Antwort zeigen</button>`;
   $('#rv').onclick = () => { $('#ans').innerHTML = `<div class="answer">${fmt(c.a)}${artBox(c.art)}</div>`; rateButtons(act, c, done); };
 }
-// Wortlaut: Satz aus der Mitschrift aufschreiben (oder aufsagen) → Schlüsselwörter werden geprüft
+// Erklären: in eigenen Worten (Stichpunkte reichen) – dann die Kernpunkte abhaken. Die Wortwahl ist egal, die Idee zählt.
 function rSay(c, body, act, done) {
-  body.innerHTML = `<div class="q">${fmt(c.q)}</div><textarea class="sayin" id="sayin" rows="4" placeholder="Schreib den Wortlaut aus den Unterlagen auf – oder sag ihn laut / schreib ihn auf Papier. Dann aufdecken."></textarea><div id="ans"></div>`;
-  act.innerHTML = `<button class="btn primary big block" id="rv">Aufdecken &amp; vergleichen</button>`;
+  const paper = sess.kind === 'paper';
+  body.innerHTML = `<div class="q">${fmt(c.q)}</div><textarea class="sayin" id="sayin" rows="5" placeholder="In eigenen Worten – Stichpunkte reichen. Oder auf Papier schreiben bzw. laut erklären."></textarea><div id="ans"></div>`;
+  act.innerHTML = `<button class="btn primary big block" id="rv">Lösung zeigen &amp; abhaken</button>`;
   $('#rv').onclick = () => {
-    const ta = $('#sayin'), typed = ta.value.trim(), r = typed ? kwCheck(c.a, typed) : null;
-    ta.disabled = true; if (!typed) ta.classList.add('gone');
-    const pct = r && r.kws.length ? Math.round(r.n / r.kws.length * 100) : null;
-    $('#ans').innerHTML = `<div class="answer ms">${markAns(c.a, r && r.hit)}${c.x ? `<div class="ax">${fmt(c.x)}</div>` : ''}${artBox(c.art)}</div>
-      ${r ? `<div class="kwscore ${pct >= 80 ? 'ok' : pct >= 50 ? 'mid' : 'no'}"><b>${r.n} von ${r.kws.length}</b> Fachbegriffen getroffen ${pct >= 80 ? '💪' : pct >= 50 ? '– fast!' : ''}<div class="muted">grün = steht in deinem Text · rot = fehlt noch</div></div>` : `<div class="muted" style="font-size:.84rem;margin-top:8px">Die <mark class="kw">markierten Wörter</mark> sind die Fachbegriffe, auf die es ankommt.</div>`}`;
-    rateButtons(act, c, done, r ? (pct >= 80 ? 2 : pct >= 50 ? 1 : 0) : -1);
+    const ta = $('#sayin');
+    ta.disabled = true; if (!ta.value.trim()) ta.classList.add('gone');
+    $('#ans').innerHTML = `<div class="answer"><div class="pts-h"><b>Hattest du diese Ideen?</b><span>Wortwahl egal – tippe an, was sinngemäß drin war.</span></div>
+      <div class="multi ptlist">${c.pts.map((p, i) => `<button class="mopt pt" data-i="${i}"><span class="mbox"></span><span>${fmt(p)}</span></button>`).join('')}</div>
+      ${c.x ? `<div class="ax">💡 ${fmt(c.x)}</div>` : ''}${artBox(c.art)}</div>`;
+    const sel = new Set(), n = c.pts.length;
+    const upd = () => {
+      const f = sel.size / n, sug = f >= .75 ? 2 : f >= .4 ? 1 : 0;
+      const head = `<div class="ptscore ${['no', 'mid', 'ok'][sug]}"><b>${sel.size} von ${n}</b> Kernpunkten drin ${sug === 2 ? '💪' : sug === 1 ? '– fast!' : ''}</div>`;
+      if (paper) {
+        act.innerHTML = `${head}<button class="btn primary big block" id="pn">${sess.i + 1 < sess.queue.length ? 'Nächste Frage →' : 'Prüfung auswerten'}</button>`;
+        $('#pn').onclick = () => { done(f >= .5, sug, { f, got: sel.size, of: n, miss: c.pts.filter((_, i) => !sel.has(i)) }); next(); };
+      } else rateButtons(act, c, done, sug, head);
+    };
+    $('#ans .ptlist').onclick = e => { const b = e.target.closest('.pt'); if (!b) return; const i = +b.dataset.i; sel.has(i) ? sel.delete(i) : sel.add(i); b.classList.toggle('on', sel.has(i)); vib(5); upd(); };
+    upd();
+    setTimeout(() => $('#ans') && $('#ans').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   };
-}
-// Fachbegriff eintippen – Schreibweise zählt (kleine Tippfehler werden toleriert und angezeigt)
-function rType(c, body, act, done, exam) {
-  const groups = c.ans, multi = groups.length > 1;
-  body.innerHTML = `${artBox(c.art)}<div class="q">${fmt(c.q)}</div>
-    <form class="tin" id="tform">${groups.map((_, i) => `<input class="tinp" data-i="${i}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="${i + 1 < groups.length ? 'next' : 'done'}" placeholder="${multi ? `${i + 1}. Begriff` : 'Fachbegriff eintippen'}">`).join('')}</form>
-    ${multi ? `<div class="mhint">${groups.length} Begriffe · Reihenfolge egal</div>` : ''}`;
-  act.innerHTML = `<button class="btn primary big block" id="tchk">Prüfen</button>${exam ? '' : '<div class="btngrid" style="margin-top:8px"><button class="btn" id="thint">💡 Anfang zeigen</button><button class="btn ghost" id="tno">Weiß ich nicht</button></div>'}`;
-  const inputs = [...body.querySelectorAll('.tinp')];
-  let hinted = false, checked = false;
-  const check = giveUp => {
-    if (checked) return;
-    if (!giveUp && inputs.every(i => !i.value.trim())) { inputs[0].focus(); return; }
-    checked = true;
-    const used = new Set();
-    const res = inputs.map(inp => { for (let g = 0; g < groups.length; g++) { if (used.has(g)) continue; const m = matchTerm(inp.value, groups[g]); if (m.ok) { used.add(g); return { g, ...m }; } } return null; });
-    const okN = res.filter(Boolean).length, ok = okN === groups.length;
-    inputs.forEach((inp, i) => { inp.disabled = true; inp.classList.add(res[i] ? 'ok' : 'no'); });
-    const notes = res.filter(r => r && (r.typo || n0(groups[r.g][r.k]).length < n0(groups[r.g][0]).length)).map(r => `<b>${groups[r.g][0]}</b>`);
-    done(ok, ok ? (hinted || notes.length ? 1 : 2) : 0);
-    let extra = '';
-    if (!ok) extra = `<div>Richtig: <b>${groups.map(g => g[0]).join(' · ')}</b>${multi && okN ? ` <span class="muted">(${okN} von ${groups.length} hattest du)</span>` : ''}</div>`;
-    else if (notes.length) extra = `<div>✍️ Genau so schreibt man es: ${notes.join(' · ')}</div>`;
-    feedback(act, c, ok, exam, extra);
-  };
-  inputs.forEach((inp, i) => inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (i + 1 < inputs.length && !inputs[i + 1].value) inputs[i + 1].focus(); else check(); } }));
-  $('#tform').onsubmit = e => { e.preventDefault(); check(); };
-  $('#tchk').onclick = () => check();
-  const hb = $('#thint');
-  if (hb) hb.onclick = () => { hinted = true; hb.disabled = true; inputs.forEach((inp, i) => { inp.placeholder = (multi ? `${i + 1}. ` : '') + groups[i][0].slice(0, 3) + ' …'; }); toast(multi ? '💡 Die Anfänge der Begriffe stehen in den Feldern' : '💡 So fängt der Begriff an'); };
-  const nb = $('#tno'); if (nb) nb.onclick = () => check(true);
 }
 function options(c, body, act, done, exam, renderQ) {
   const order = shuffle(c.o.map((t, i) => ({ t, i })));
@@ -525,13 +493,11 @@ function options(c, body, act, done, exam, renderQ) {
     opts.classList.add('locked');
     if (exam) b.classList.add('sel');
     else opts.querySelectorAll('.opt').forEach(o => { const oi = +o.dataset.i; o.classList.add(oi === c.c ? 'ok' : oi === i ? 'no' : 'dim'); });
-    if (c.t === 'cloze') { const bl = body.querySelector('.blank'); bl.innerHTML = c.o[i]; if (!exam) bl.classList.add(ok ? 'ok' : 'no'); }
     done(ok);
-    feedback(act, c, ok, exam, !ok && c.t === 'cloze' ? `<div>Richtig: <b>${c.o[c.c]}</b></div>` : '');
+    feedback(act, c, ok, exam);
   };
 }
 const rMC = (c, body, act, done, exam) => options(c, body, act, done, exam, () => fmt(c.q));
-const rCloze = (c, body, act, done, exam) => options(c, body, act, done, exam, () => c.q.replace('___', '<span class="blank">?</span>'));
 function rTF(c, body, act, done, exam) {
   body.innerHTML = `${artBox(c.art)}<div class="q">${fmt(c.q)}</div><div class="tf opts"><button class="opt" data-v="1">✓ Richtig</button><button class="opt" data-v="0">✗ Falsch</button></div>`;
   const opts = body.querySelector('.opts');
@@ -623,6 +589,7 @@ function rMulti(c, body, act, done, exam) {
 }
 function grade(p) { return p >= 92 ? [1, 'sehr gut'] : p >= 81 ? [2, 'gut'] : p >= 67 ? [3, 'befriedigend'] : p >= 50 ? [4, 'ausreichend'] : p >= 30 ? [5, 'mangelhaft'] : [6, 'ungenügend']; }
 function showResult() {
+  if (sess.kind === 'paper') return paperResult();
   const r = sess.res, ok = r.filter(x => x.ok).length, pct = r.length ? Math.round(ok / r.length * 100) : 0, exam = sess.kind === 'exam';
   const wrong = r.filter(x => !x.ok).map(x => CARD[x.id]), mins = Math.max(1, Math.round((Date.now() - sess.start) / 60000));
   if (exam && r.length >= sess.total) { if (sess.ka) S.best.ka = Math.max(S.best.ka || 0, pct); else S.best.exam = Math.max(S.best.exam || 0, pct); if (!sess.bonusGiven) { sess.bonusGiven = true; addXP(ok * 8); sess.xp = ok * 8; } save(); }
@@ -637,12 +604,37 @@ function showResult() {
       <button class="btn ${wrong.length ? '' : 'primary big'} block" id="ra">${exam ? 'Neue Prüfung' : 'Noch eine Runde'}</button>
       <button class="btn ghost block" id="rh">Zur Startseite</button>
     </div>
-    ${wrong.length ? `<div class="wrongs"><div class="sec-title">Das solltest du dir nochmal ansehen</div>${wrong.map(c => `<div class="wrong"><div class="wq">${c.t === 'cloze' ? c.q.replace('___', '…') : strip(c.q)}</div><div class="wa">${c.t === 'match' ? c.pairs.map(p => p[0] + ' → ' + p[1]).join(' · ') : strip(answerText(c))}</div></div>`).join('')}</div>` : ''}
+    ${wrong.length ? `<div class="wrongs"><div class="sec-title">Das solltest du dir nochmal ansehen</div>${wrong.map(c => `<div class="wrong"><div class="wq">${strip(c.q)}</div><div class="wa">${c.t === 'match' ? c.pairs.map(p => p[0] + ' → ' + p[1]).join(' · ') : strip(answerText(c))}</div></div>`).join('')}</div>` : ''}
     <p class="muted" style="font-size:.78rem;margin-top:18px">⏱ ca. ${mins} Min</p></div>`;
   $('#app').classList.remove('focus');
   if (pct >= 70 && r.length) confetti();
   const w = $('#rw'); if (w) w.onclick = () => startLearn({ ids: wrong.map(c => c.id), title: 'Fehler wiederholen' });
   $('#ra').onclick = () => exam ? startExam() : startLearn({});
+  $('#rh').onclick = () => { sess = null; go('#/'); };
+  checkBadges();
+}
+// Auswertung „Prüfung auf Papier“: Anteil der abgehakten Kernpunkte → Note, dazu die Ideen, die noch gefehlt haben
+function paperResult() {
+  const r = sess.res, got = r.reduce((a, x) => a + (x.got || 0), 0), of = r.reduce((a, x) => a + (x.of || 0), 0);
+  const pct = of ? Math.round(got / of * 100) : 0, g = grade(pct), full = r.length >= sess.total && r.length > 0;
+  const mins = Math.max(1, Math.round((Date.now() - sess.start) / 60000)), gaps = r.filter(x => x.miss && x.miss.length);
+  if (full && !sess.bonusGiven) { sess.bonusGiven = true; S.best.paper = Math.max(S.best.paper || 0, pct); const b = got * 3; addXP(b); sess.xp += b; save(); }
+  const emoji = pct >= 90 ? '🏆' : pct >= 70 ? '🎉' : pct >= 50 ? '💪' : '📚';
+  view().innerHTML = `<div class="result"><div class="big-emoji">${emoji}</div><h2>${pct >= 90 ? 'Das sitzt!' : pct >= 70 ? 'Starke Antworten!' : pct >= 50 ? 'Die Ideen sind da – noch etwas ausbauen' : 'Dranbleiben – das wird!'}</h2><div class="muted">Prüfung auf Papier</div>
+    ${ring(pct, 'der Ideen', 150)}
+    ${full ? `<div class="grade">Note ${g[0]} · ${g[1]}</div><div class="muted" style="font-size:.75rem;margin-top:6px">gezählt werden die abgehakten Kernpunkte · 92 % = 1 · 81 % = 2 · 67 % = 3 · 50 % = 4</div>` : ''}
+    <div class="statgrid" style="margin-top:18px"><div class="stat"><b>${got}/${of}</b><span>Kernpunkte</span></div><div class="stat"><b>+${sess.xp}</b><span>XP</span></div><div class="stat"><b>${S.best.paper != null ? S.best.paper + '%' : '–'}</b><span>Bestwert</span></div></div>
+    <div class="stack" style="margin-top:18px">
+      ${gaps.length ? `<button class="btn primary big block" id="rw">${ico('target')} ${gaps.length} Frage${gaps.length === 1 ? '' : 'n'} nochmal üben</button>` : ''}
+      <button class="btn ${gaps.length ? '' : 'primary big'} block" id="ra">Neue Prüfung auf Papier</button>
+      <button class="btn ghost block" id="rh">Zur Startseite</button>
+    </div>
+    ${gaps.length ? `<div class="wrongs"><div class="sec-title">Diese Ideen haben noch gefehlt</div>${gaps.map(x => `<div class="wrong"><div class="wq">${strip(CARD[x.id].q)}</div><ul class="ptl miss">${x.miss.map(p => `<li>${fmt(p)}</li>`).join('')}</ul></div>`).join('')}</div>` : ''}
+    <p class="muted" style="font-size:.78rem;margin-top:18px">⏱ ca. ${mins} Min</p></div>`;
+  $('#app').classList.remove('focus');
+  if (pct >= 70 && full) confetti();
+  const w = $('#rw'); if (w) w.onclick = () => startLearn({ ids: gaps.map(x => x.id), title: 'Fehlende Ideen üben' });
+  $('#ra').onclick = startPaper;
   $('#rh').onclick = () => { sess = null; go('#/'); };
   checkBadges();
 }
@@ -652,30 +644,30 @@ function spiele() {
   view().innerHTML = `<div class="top"><h2>Üben &amp; Spielen</h2></div>
   <div class="tlist">
     <button class="titem" data-go="#/faden"><div class="thumb emo">🧭</div><div class="grow"><b>Der rote Faden</b><div class="meta" style="margin:2px 0 0">${FADEN.length} Stationen: vom Personalbedarf bis zur Präsentation der Entscheidung – erst das große Ganze · ${fadenDone()}/${FADEN.length} geschafft</div></div><span class="go">${ico('play')}</span></button>
-    <button class="titem" data-go="exam"><div class="thumb">${Art.svg('pruefung')}</div><div class="grow"><b>Prüfung simulieren</b><div class="meta" style="margin:2px 0 0">20 gemischte Fragen aus allen Themen, Note am Ende${S.best.exam != null ? ` · Bestwert ${S.best.exam}%` : ''}</div></div><span class="go">${ico('play')}</span></button>
+    <button class="titem" data-go="#/papier"><div class="thumb">${Art.svg('pruefung')}</div><div class="grow"><b>Prüfung auf Papier</b><div class="meta" style="margin:2px 0 0">${PAPER_N} offene Fragen wie in der echten Prüfung – aufschreiben, dann die Kernpunkte abhaken${S.best.paper != null ? ` · Bestwert ${S.best.paper}%` : ''}</div></div><span class="go">${ico('play')}</span></button>
+    <button class="titem" data-go="exam"><div class="thumb emo">📝</div><div class="grow"><b>Schnelltest</b><div class="meta" style="margin:2px 0 0">20 gemischte Fragen zum Ankreuzen, Note am Ende${S.best.exam != null ? ` · Bestwert ${S.best.exam}%` : ''}</div></div><span class="go">${ico('play')}</span></button>
   </div>
   <div class="sec-title">Bewerbungen unter der Lupe</div>
   <div class="tlist">
-    <button class="titem" data-go="#/detektiv"><div class="thumb">${Art.svg('brief')}</div><div class="grow"><b>Anschreiben-Detektiv</b><div class="meta" style="margin:2px 0 0">Sätze aus echten Anschreiben (auch Laura, Markus, Kevin): Welcher Fehler steckt drin?${S.det.n ? ` · Bestwert ${S.det.best}/10` : ''}</div></div><span class="go">${ico('play')}</span></button>
+    <button class="titem" data-go="#/detektiv"><div class="thumb">${Art.svg('brief')}</div><div class="grow"><b>Anschreiben-Detektiv</b><div class="meta" style="margin:2px 0 0">Sätze aus echten Anschreiben (auch Laura, Markus, Kevin): Was ist das Problem?${S.det.n ? ` · Bestwert ${S.det.best}/10` : ''}</div></div><span class="go">${ico('play')}</span></button>
     <button class="titem" data-go="#/cvdoc"><div class="thumb">${Art.svg('cvdoc')}</div><div class="grow"><b>Lebenslauf-Doktor</b><div class="meta" style="margin:2px 0 0">Lücken, Unordnung, Angaben, die nicht hineingehören – tippe die Fehler an${S.cvd.n ? ` · ${S.cvd.perfect} geheilt` : ''}</div></div><span class="go">${ico('play')}</span></button>
-    <button class="titem" data-go="#/baukasten"><div class="thumb">${Art.svg('baukasten')}</div><div class="grow"><b>Anzeigen-Baukasten</b><div class="meta" style="margin:2px 0 0">Stellenanzeige aus Schnipseln bauen – und den AGG-Stolperstein finden · ${ADS.filter(x => S.bk.done[x.id]).length}/${ADS.length}</div></div><span class="go">${ico('play')}</span></button>
+    <button class="titem" data-go="#/baukasten"><div class="thumb">${Art.svg('baukasten')}</div><div class="grow"><b>Anzeigen-Baukasten</b><div class="meta" style="margin:2px 0 0">Stellenanzeige aus Schnipseln bauen – und die unfaire Formulierung finden · ${ADS.filter(x => S.bk.done[x.id]).length}/${ADS.length}</div></div><span class="go">${ico('play')}</span></button>
   </div>
   <div class="sec-title">Bewerberauswahl</div>
   <div class="tlist">
-    <button class="titem" data-go="#/fragen"><div class="thumb">${Art.svg('fragen')}</div><div class="grow"><b>Darf man das fragen?</b><div class="meta" style="margin:2px 0 0">Fragen aus Personalfragebogen und Vorstellungsgespräch: zulässig oder unzulässig?${S.fq.n ? ` · Bestwert ${S.fq.best}/10` : ''}</div></div><span class="go">${ico('play')}</span></button>
-    <button class="titem" data-go="#/etest"><div class="thumb">${Art.svg('etest')}</div><div class="grow"><b>Einstellungstest</b><div class="meta" style="margin:2px 0 0">Zahlenreihen und „Was passt nicht in die Reihe?“ – mit dem Testblatt aus der Präsentation${S.et.n ? ` · Bestwert ${S.et.best}/10` : ''}</div></div><span class="go">${ico('play')}</span></button>
-  </div>
-  <div class="sec-title">Begriffe</div>
-  <div class="tlist">
-    <button class="titem" data-go="#/memory"><div class="thumb">${Art.svg('abk')}</div><div class="grow"><b>Begriffe-Memory</b><div class="meta" style="margin:2px 0 0">Begriff und Bedeutung finden – AGG, NWA, Headhunter …${S.memo.n ? ` · Bestwert ${S.memo.best} Züge` : ''}</div></div><span class="go">${ico('play')}</span></button>
-    <button class="titem" data-go="#/kreuz"><div class="thumb">${Art.svg('kreuz')}</div><div class="grow"><b>Kreuzworträtsel</b><div class="meta" style="margin:2px 0 0">Fachbegriffe buchstabengenau – jedes Mal neu, mit Lösungswort${S.kw.n ? ` · ${S.kw.n} gelöst` : ''}</div></div><span class="go">${ico('play')}</span></button>
-    <button class="titem" data-go="#/blitz"><div class="thumb emo">⚡</div><div class="grow"><b>Blitzrunde</b><div class="meta" style="margin:2px 0 0">60 Sekunden richtig oder falsch – auch kleine Scoring-Rechnungen · Rekord ${S.best.blitz}</div></div><span class="go">${ico('play')}</span></button>
+    <button class="titem" data-go="#/fragen"><div class="thumb">${Art.svg('fragen')}</div><div class="grow"><b>Darf man das fragen?</b><div class="meta" style="margin:2px 0 0">Fragen aus Fragebogen und Vorstellungsgespräch: erlaubt oder tabu?${S.fq.n ? ` · Bestwert ${S.fq.best}/10` : ''}</div></div><span class="go">${ico('play')}</span></button>
   </div>
   <div class="sec-title">Zum Rechnen</div>
   <div class="tlist">
     <button class="titem" data-go="#/nsprint"><div class="thumb emo">🏃</div><div class="grow"><b>Scoring-Sprint</b><div class="meta" style="margin:2px 0 0">10 schnelle Rechnungen rund um die Nutzwertanalyse${S.nsp.n ? ` · Bestwert ${S.nsp.best}/10` : ''}</div></div><span class="go">${ico('play')}</span></button>
     <button class="titem" data-go="#/nfix"><div class="thumb">${Art.svg('detektiv')}</div><div class="grow"><b>Fehler-Detektiv</b><div class="meta" style="margin:2px 0 0">Ausgefüllte Scoring-Tabellen prüfen – wo hat sich jemand verrechnet?</div></div><span class="go">${ico('play')}</span></button>
     <button class="titem" data-go="#/labor"><div class="thumb">${Art.svg('labor')}</div><div class="grow"><b>Gewichtungs-Labor</b><div class="meta" style="margin:2px 0 0">An der Gewichtung drehen und zusehen, wer gewinnt</div></div><span class="go">${ico('play')}</span></button>
+  </div>
+  <div class="sec-title">Zum Auflockern</div>
+  <div class="tlist">
+    <button class="titem" data-go="#/blitz"><div class="thumb emo">⚡</div><div class="grow"><b>Blitzrunde</b><div class="meta" style="margin:2px 0 0">60 Sekunden richtig oder falsch – auch kleine Scoring-Rechnungen · Rekord ${S.best.blitz}</div></div><span class="go">${ico('play')}</span></button>
+    <button class="titem" data-go="#/memory"><div class="thumb">${Art.svg('abk')}</div><div class="grow"><b>Memory: Wort &amp; Idee</b><div class="meta" style="margin:2px 0 0">Zu jedem Wort die Idee dahinter finden – intern, AGG, Soft Skills …${S.memo.n ? ` · Bestwert ${S.memo.best} Züge` : ''}</div></div><span class="go">${ico('play')}</span></button>
+    <button class="titem" data-go="#/etest"><div class="thumb">${Art.svg('etest')}</div><div class="grow"><b>Einstellungstest</b><div class="meta" style="margin:2px 0 0">Zahlenreihen und „Was passt nicht?“ – so fühlt sich ein echter Test an${S.et.n ? ` · Bestwert ${S.et.best}/10` : ''}</div></div><span class="go">${ico('play')}</span></button>
   </div>
   <p class="muted" style="text-align:center;font-size:.78rem;margin-top:18px">Alles zählt fürs Tagesziel und bringt XP 🎯</p>`;
   view().querySelectorAll('[data-go]').forEach(b => b.onclick = () => b.dataset.go === 'exam' ? startExam() : go(b.dataset.go));
@@ -689,12 +681,16 @@ function merkCta() {
   const n = savedCards().length;
   return `<button class="card merk-cta" data-go="#/merk"><span class="mk-e">🔖</span><div class="grow"><b>Merkliste</b><div class="muted" style="font-size:.84rem">${n ? `${n} Karte${n === 1 ? '' : 'n'} für später gemerkt – jetzt gezielt üben` : 'Beim Lernen „Für später merken“ antippen – die Karten sammeln sich hier'}</div></div><span class="mk-n">${n}</span></button>`;
 }
+function paperCta() {
+  const b = S.best.paper;
+  return `<button class="card fd-cta pp-cta" id="pcta"><div class="fd-cta-ic">✍️</div><div class="grow"><b>Prüfung auf Papier</b><div class="muted" style="font-size:.84rem;line-height:1.35;margin-top:2px">${b != null ? `Bestwert ${b} % der Kernpunkte – schaffst du mehr?` : 'Wie in der echten Prüfung: Frage lesen, in eigenen Worten aufschreiben, dann die Kernpunkte abhaken.'}</div><div class="bar" style="margin-top:9px"><i style="width:${b || 0}%"></i></div></div><div class="fd-cta-n">${b != null ? b + '%' : PAPER_N}</div></button>`;
+}
 function scoringCta() {
   const a = S.nwa;
-  return `<button class="card fd-cta rx-cta" id="scta"><div class="fd-cta-ic">⚖️</div><div class="grow"><b>Scoring-Tabelle rechnen</b><div class="muted" style="font-size:.84rem;line-height:1.35;margin-top:2px">${a.n ? `${a.n} Aufgabe${a.n === 1 ? '' : 'n'} gerechnet, ${a.perfect} fehlerfrei – dazu Fehler-Detektiv, Sprint und Gewichtungs-Labor.` : 'Gewichtung · Punkte = Ergebnis: Rechne die Nutzwertanalyse wie in der Prüfung – mit immer neuen Zahlen.'}</div><div class="bar" style="margin-top:9px"><i style="width:${Math.min(100, a.n / 5 * 100)}%"></i></div></div><div class="fd-cta-n">${a.n}</div></button>`;
+  return `<button class="card fd-cta rx-cta" id="scta"><div class="fd-cta-ic">⚖️</div><div class="grow"><b>Scoring-Tabelle rechnen</b><div class="muted" style="font-size:.84rem;line-height:1.35;margin-top:2px">${a.n ? `${a.n} Aufgabe${a.n === 1 ? '' : 'n'} gerechnet, ${a.perfect} fehlerfrei – dazu Fehler-Detektiv, Sprint und Gewichtungs-Labor.` : 'Gewichtung × Punkte = Ergebnis: Rechne die Scoring-Tabelle wie in der Prüfung – mit immer neuen Zahlen.'}</div><div class="bar" style="margin-top:9px"><i style="width:${Math.min(100, a.n / 5 * 100)}%"></i></div></div><div class="fd-cta-n">${a.n}</div></button>`;
 }
 function stoffBox() {
-  return `<div class="sec-title">Das kommt dran <span class="muted" style="font-weight:600;text-transform:none;letter-spacing:0">· laut Mitschrift &amp; Präsentation</span></div><div class="card stoff">${STOFF.map(x => {
+  return `<div class="sec-title">Das kommt dran <span class="muted" style="font-weight:600;text-transform:none;letter-spacing:0">· laut Mitschrift</span></div><div class="card stoff">${STOFF.map(x => {
     const cs = CARDS.filter(c => x.topics.includes(c.topic) && shown(c)), t = topicStats(cs), pct = t.total ? Math.round((t.l2 + t.l3) / t.total * 100) : 0;
     return `<button class="stoffi" data-stoff="${x.id}"><span class="se">${x.e}</span><span class="grow"><b>${x.t}</b><small>${x.sub} · ${cs.length} Karten</small><span class="prio-bar"><i style="width:${pct}%"></i></span></span><span class="sp">${pct}%</span></button>`;
   }).join('')}<div class="stoff-nl">🚫 Reflexion – laut Mitschrift nicht prüfungsrelevant</div></div>`;
@@ -708,7 +704,7 @@ function fadenView(arg) {
   fd = null;
   const done = fadenDone(), nextS = FADEN.find(s => !S.faden[s.id]) || FADEN[0];
   view().innerHTML = `<div class="top"><button class="iconbtn" onclick="location.hash='#/'">${ico('back')}</button><h2>Der rote Faden</h2></div>
-  <div class="card fd-hero"><div class="fd-emo">🧭</div><p style="margin:0"><b>Erst das große Ganze, dann die Details.</b> In ${FADEN.length} kurzen Stationen gehst du einmal durchs ganze Thema: vom Personalbedarf über Stellenanzeige und Bewerbungsmappe bis zur Scoring-Tabelle und zum Vorstellungsgespräch – und wie man die Entscheidung präsentiert.</p>
+  <div class="card fd-hero"><div class="fd-emo">🧭</div><p style="margin:0"><b>Erst das große Ganze, dann die Details.</b> In ${FADEN.length} kurzen Stationen gehst du einmal durchs ganze Thema: vom Personalbedarf über Stellenanzeige und Bewerbung bis zur Scoring-Tabelle und zum Vorstellungsgespräch – und wie man die Entscheidung präsentiert. Keine Fachbegriffe pauken, nur verstehen.</p>
     <div class="bar" style="margin-top:14px"><i style="width:${done / FADEN.length * 100}%"></i></div><div class="muted" style="font-size:.8rem;margin-top:6px">${done} von ${FADEN.length} Stationen geschafft · je ca. 2 Minuten</div></div>
   <ol class="fd-map">${FADEN.map((s, i) => { const r = S.faden[s.id]; return `<li class="${r ? 'done' : s === nextS ? 'next' : ''}"><button data-s="${s.id}"><span class="fd-dot">${r ? '✓' : i + 1}</span><span class="fd-txt"><b>${s.e} ${s.t}</b><small>${s.sub}</small></span><span class="fd-st">${r ? fadenStars(r) : ''}</span></button></li>`; }).join('')}</ol>
   <button class="btn primary big block" id="fgo">${done >= FADEN.length ? '🔁 Noch einmal von vorn' : done ? `Weiter mit Station ${FADEN.indexOf(nextS) + 1}` : '🚀 Los geht’s'}</button>
@@ -769,7 +765,7 @@ function fadenEnd() {
   checkBadges();
 }
 
-// ───────────── Begriffe-Memory ─────────────
+// ───────────── Memory: Wort & Idee ─────────────
 let mem = null;
 // weiche Trennstellen für lange Wörter auf den kleinen Memory-Karten
 const shy = t => String(t).replace(/(bewerbungs|personal|unternehmens|gleichbehandlungs|anforderungs)(?=[a-zäöüß]{3})/gi, '$1­');
@@ -777,12 +773,12 @@ const memInfo = a => `<b>${a[0]}</b> = ${a[1]}<div class="muted" style="font-siz
 function memView(arg) {
   if (arg === 'run') return mem ? memDraw() : go('#/memory');
   mem = null;
-  view().innerHTML = `<div class="top"><button class="iconbtn" onclick="location.hash='#/spiele'">${ico('back')}</button><h2>Begriffe-Memory</h2></div>
+  view().innerHTML = `<div class="top"><button class="iconbtn" onclick="location.hash='#/spiele'">${ico('back')}</button><h2>Memory: Wort &amp; Idee</h2></div>
   <div class="card nt-hero" style="text-align:center"><div class="fd-abc">${ABK.slice(0, 7).map(a => `<span><b>${a[0]}</b></span>`).join('')}<span>…</span></div>
-    <p style="margin:10px 0 0">Finde die Paare aus <b>Begriff</b> und <b>Bedeutung</b>. Bei jedem Treffer erfährst du, was dahintersteckt. Jede Runde: 6 zufällige aus ${ABK.length} Paaren.</p>
+    <p style="margin:10px 0 0">Finde zu jedem <b>Wort</b> die <b>Idee dahinter</b>. Bei jedem Treffer erfährst du mehr. Jede Runde: 6 zufällige aus ${ABK.length} Paaren.</p>
     <div class="statgrid" style="margin-top:14px"><div class="stat"><b>${S.memo.n}</b><span>Runden</span></div><div class="stat"><b>${S.memo.best || '–'}</b><span>beste Züge</span></div><div class="stat"><b>6</b><span>Paare</span></div></div></div>
   <button class="btn primary big block" id="ms" style="margin-top:14px">🃏 Karten mischen</button>
-  <button class="btn ghost block" style="margin-top:8px" id="mn">${ico('book')} Zum Überblick: Begriffe &amp; roter Faden</button>`;
+  <button class="btn ghost block" style="margin-top:8px" id="mn">${ico('book')} Zum Spickzettel: der Überblick</button>`;
   $('#ms').onclick = memStart;
   $('#mn').onclick = () => go('#/note/ueber');
 }
@@ -833,120 +829,13 @@ function memResult() {
   S.memo.n++; S.memo.best = S.memo.best ? Math.min(S.memo.best, mv) : mv; addXP(5); save();
   $('#app').classList.remove('focus');
   view().innerHTML = `<div class="result"><div class="big-emoji">${mv <= 8 ? '🏆' : mv <= 11 ? '🃏' : '🧠'}</div><h2>${mv <= 8 ? 'Gedächtnis wie ein Elefant!' : mv <= 11 ? 'Alle Paare gefunden!' : 'Geschafft – weiter so!'}</h2>
-    <div class="muted">Begriffe-Memory</div>
+    <div class="muted">Memory: Wort &amp; Idee</div>
     <div class="statgrid" style="margin-top:18px"><div class="stat"><b>${mv}</b><span>Züge</span></div><div class="stat"><b>${secs} s</b><span>Zeit</span></div><div class="stat"><b>${S.memo.best}</b><span>Bestwert</span></div></div>
     <div class="wrongs"><div class="sec-title">Das steckt dahinter</div>${mem.set.map(a => `<div class="wrong"><div class="wq">${a[0]} = ${a[1]}</div><div class="wa mem-wa">${a[2]}</div></div>`).join('')}</div>
     <div class="stack" style="margin-top:18px"><button class="btn primary big block" id="ma">Neue Runde</button><button class="btn ghost block" id="mh">Zur Startseite</button></div></div>`;
   if (mv <= 9) confetti();
   $('#ma').onclick = memStart;
   $('#mh').onclick = () => { mem = null; go('#/'); };
-  checkBadges();
-}
-
-// ───────────── Kreuzworträtsel ─────────────
-let kw = null;
-function kwView(arg) {
-  if (arg === 'run') return kw ? kwDraw(false) : go('#/kreuz');
-  view().innerHTML = `<div class="top"><button class="iconbtn" onclick="location.hash='#/spiele'">${ico('back')}</button><h2>Kreuzworträtsel</h2></div>
-  <div class="card nt-hero" style="text-align:center"><div class="artbox" style="max-width:260px;margin:0 auto">${Art.svg('kreuz')}</div>
-    <p style="margin:12px 0 0">Errate die <b>Fachbegriffe</b> rund um Personal und Bewerbung – buchstabengenau, so wie sie in den Unterlagen stehen. Die markierte Spalte ergibt das <b>Lösungswort</b>.</p>
-    <div class="statgrid" style="margin-top:14px"><div class="stat"><b>${S.kw.n}</b><span>gelöst</span></div><div class="stat"><b>${S.kw.best}</b><span>Bestwert</span></div><div class="stat"><b>${Kreuz.POOL.length}</b><span>Begriffe</span></div></div></div>
-  <div class="card" style="margin-top:12px"><b>Tipps</b><ul class="rules"><li>Tippe eine Zeile oder einen Hinweis an und gib das Wort ein.</li><li>Umlaute kannst du als Ä oder AE schreiben, ß als SS.</li><li>💡 deckt einen Buchstaben auf (kostet 3 Punkte).</li><li>Lösungswort früh erkannt? Raten bringt <b>+15 Bonus</b>.</li></ul></div>
-  ${kw && !kw.done ? `<button class="btn primary big block" id="kc" style="margin-top:14px">Weiterspielen</button><button class="btn block" id="ks" style="margin-top:8px">🧩 Neues Rätsel</button>` : `<button class="btn primary big block" id="ks" style="margin-top:14px">🧩 Rätsel starten</button>`}`;
-  $('#ks').onclick = kwStart;
-  const kc = $('#kc'); if (kc) kc.onclick = () => go('#/kreuz/run');
-}
-function kwStart() {
-  kw = { b: Kreuz.build(), solved: new Set(), mine: new Set(), cur: 0, hints: 0, errors: 0, reveal: {}, start: Date.now(), solEarly: false, done: false, guess: false };
-  go('#/kreuz/run');
-}
-function kwPts() { return Math.max(0, kw.mine.size * 10 + (kw.solEarly ? 15 : 0) - kw.hints * 3 - kw.errors); }
-function kwDraw(focus = true) {
-  if (kw.done) return kwFinish();
-  $('#app').classList.add('focus');
-  const b = kw.b, W = b.width, rows = b.rows, cur = rows[kw.cur];
-  const cs = Math.max(16, Math.min(30, Math.floor((Math.min(innerWidth, 560) - 32 - 26) / W)));
-  const grid = rows.map((r, ri) => {
-    const off = b.L - r.k, solved = kw.solved.has(ri), rv = kw.reveal[ri] || new Set();
-    let cells = '';
-    for (let col = 0; col < W; col++) {
-      const j = col - off;
-      if (j < 0 || j >= r.w.length) { cells += '<span class="cwc gap"></span>'; continue; }
-      const ch = solved ? r.w[j] : rv.has(j) ? `<span class="h">${r.w[j]}</span>` : '';
-      cells += `<span class="cwc${col === b.L ? ' sol' : ''}">${ch}</span>`;
-    }
-    return `<div class="cwr${ri === kw.cur ? ' act' : ''}${solved ? ' done' : ''}" data-r="${ri}"><span class="no">${ri + 1}</span>${cells}</div>`;
-  }).join('');
-  const solLetters = [...b.sol].map((ch, i) => `<span>${kw.solved.has(i) ? ch : ''}</span>`).join('');
-  view().innerHTML = `<div class="sbar"><button class="iconbtn" id="kx">${ico('x')}</button><div class="bar"><i style="width:${kw.solved.size / rows.length * 100}%"></i></div><div class="cnt">${kw.solved.size}/${rows.length}</div></div>
-    <div class="dscore"><span class="pts">🧩 ${kwPts()} Punkte</span><span class="muted" style="font-size:.85rem">${b.sol.length} Buchstaben Lösungswort</span></div>
-    <div class="cwwrap"><div class="cw" style="--cs:${cs}px">${grid}</div></div>
-    <div class="card" style="margin-top:6px">
-      ${kw.guess ? `<div class="cwclue">🏁 Lösungswort raten</div><div class="cwsol">${solLetters}</div>
-        <form class="cwin" id="kgf"><input id="kgi" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Lösungswort"><button class="btn primary" type="submit">OK</button></form>
-        <div class="cwmeta"><button type="button" id="kgb">← zurück zu den Begriffen</button><span></span></div>`
-      : `<div class="cwclue"><span class="n">${kw.cur + 1}</span>${cur.clue}</div><div class="muted" style="font-size:.8rem;margin-top:4px">${cur.w.length} Buchstaben</div>
-        <form class="cwin" id="kf"><input id="ki" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Antwort"><button class="btn primary" type="submit">OK</button></form>
-        <div class="cwmeta"><button type="button" id="kh">💡 Buchstabe zeigen</button><button type="button" id="kn">Nächster →</button></div>`}
-    </div>
-    ${kw.guess ? '' : `<button class="btn block" id="kg" style="margin-top:10px">🏁 Lösungswort raten${kw.solved.size < rows.length ? ' (+15 Bonus)' : ''}</button>`}
-    <div class="cwlist">${rows.map((r, ri) => `<button class="${kw.solved.has(ri) ? 'done' : ''}${ri === kw.cur && !kw.guess ? ' act' : ''}" data-r="${ri}"><span class="n">${ri + 1}</span><span class="t">${r.clue}${kw.solved.has(ri) ? ` – <b>${r.w}</b>` : ''}</span></button>`).join('')}</div>`;
-  $('#kx').onclick = () => modal('Rätsel verlassen?', 'Du kannst später über „Weiterspielen“ zurückkommen.', [['Weiterspielen', 'btn', null], ['Verlassen', 'btn bad', () => { $('#app').classList.remove('focus'); go('#/kreuz'); }]]);
-  const pickRow = ri => { if (kw.solved.has(ri)) return; kw.cur = ri; kw.guess = false; kwDraw(true); };
-  view().querySelectorAll('.cwr, .cwlist button').forEach(el => el.onclick = () => pickRow(+el.dataset.r));
-  if (kw.guess) {
-    $('#kgb').onclick = () => { kw.guess = false; kwDraw(true); };
-    $('#kgf').onsubmit = e => {
-      e.preventDefault();
-      const inp = $('#kgi');
-      if (Kreuz.norm(inp.value) === Kreuz.norm(b.sol)) {
-        kw.solEarly = kw.solved.size < rows.length; rows.forEach((_, i) => kw.solved.add(i)); kw.done = true; vib(20); kwFinish();
-      } else { kw.errors++; inp.classList.remove('no'); void inp.offsetWidth; inp.classList.add('no'); vib([30, 40, 30]); inp.select(); }
-    };
-    if (focus) $('#kgi').focus();
-    return;
-  }
-  $('#kg').onclick = () => { kw.guess = true; kwDraw(true); };
-  $('#kh').onclick = () => {
-    const rv = kw.reveal[kw.cur] || (kw.reveal[kw.cur] = new Set());
-    const j = [...cur.w].findIndex((_, i) => !rv.has(i));
-    if (j < 0) return;
-    rv.add(j); kw.hints++;
-    if (rv.size === cur.w.length) { kw.solved.add(kw.cur); kwAdvance(); }
-    kwDraw(true);
-  };
-  $('#kn').onclick = () => { kwAdvance(true); kwDraw(true); };
-  $('#kf').onsubmit = e => {
-    e.preventDefault();
-    const inp = $('#ki');
-    if (!inp.value.trim()) return;
-    if (Kreuz.norm(inp.value) === Kreuz.norm(cur.w)) {
-      kw.solved.add(kw.cur); kw.mine.add(kw.cur); vib(12); logAnswer(true);
-      if (kw.solved.size === rows.length) { kw.done = true; return kwFinish(); }
-      kwAdvance(); kwDraw(true);
-    } else { kw.errors++; inp.classList.remove('no'); void inp.offsetWidth; inp.classList.add('no'); vib([30, 40, 30]); inp.select(); toast('Noch nicht – versuch’s nochmal oder nimm einen 💡', 1600); }
-  };
-  if (focus) { const ki = $('#ki'); ki.focus({ preventScroll: true }); }
-  const act = view().querySelector('.cwr.act'); if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-}
-function kwAdvance(skip) {
-  const n = kw.b.rows.length;
-  for (let k = 1; k <= n; k++) { const ri = (kw.cur + k) % n; if (!kw.solved.has(ri)) { kw.cur = ri; return; } }
-  if (!skip) kw.done = true;
-}
-function kwFinish() {
-  const b = kw.b, pts = kwPts(), mins = Math.max(1, Math.round((Date.now() - kw.start) / 60000));
-  if (!kw.saved) { kw.saved = true; S.kw.n++; S.kw.best = Math.max(S.kw.best, pts); addXP(Math.round(pts / 2)); save(); }
-  $('#app').classList.remove('focus');
-  view().innerHTML = `<div class="result"><div class="big-emoji">🧩</div><h2>${kw.solEarly ? 'Lösungswort geknackt!' : 'Rätsel gelöst!'}</h2><div class="muted">Das Lösungswort lautet</div>
-    <div class="cwsol" style="margin:14px 0">${[...b.sol].map(ch => `<span>${ch}</span>`).join('')}</div>
-    <div class="statgrid"><div class="stat"><b>${pts}</b><span>Punkte</span></div><div class="stat"><b>${kw.hints}</b><span>Tipps</span></div><div class="stat"><b>+${Math.round(pts / 2)}</b><span>XP</span></div></div>
-    <div class="card" style="text-align:left;margin-top:14px">${b.rows.map((r, i) => `<div style="margin:4px 0;font-size:.9rem"><b>${i + 1}. ${r.w}</b> <span class="muted">– ${r.clue}</span></div>`).join('')}</div>
-    <div class="stack" style="margin-top:18px"><button class="btn primary big block" id="kn2">Neues Rätsel</button><button class="btn ghost block" id="kh2">Zur Startseite</button></div>
-    <p class="muted" style="font-size:.78rem;margin-top:18px">⏱ ca. ${mins} Min</p></div>`;
-  confetti();
-  $('#kn2').onclick = kwStart;
-  $('#kh2').onclick = () => { kw = null; go('#/'); };
   checkBadges();
 }
 
@@ -1027,7 +916,7 @@ function me() {
   view().innerHTML = `<div class="top"><h2>Profil &amp; Fortschritt</h2></div>
   <div class="card lvl"><div class="ava">${L.l}</div><div class="grow"><b>Level ${L.l}</b> <span class="muted">· ${S.xp} XP</span><div class="bar" style="margin-top:8px"><i style="width:${L.rest / L.need * 100}%"></i></div><div class="muted" style="font-size:.75rem;margin-top:4px">noch ${L.need - L.rest} XP bis Level ${L.l + 1}</div></div></div>
   <div class="statgrid" style="margin-top:12px"><div class="stat"><b>${streakAlive()} 🔥</b><span>Tage Serie</span></div><div class="stat"><b>${tot.n}</b><span>Antworten</span></div><div class="stat"><b>${tot.n ? Math.round(tot.ok / tot.n * 100) : 0}%</b><span>Trefferquote</span></div></div>
-  <div class="statgrid" style="margin-top:10px"><div class="stat"><b>${S.nwa.n}</b><span>Scoring-Aufgaben</span></div><div class="stat"><b>${S.det.best}/10</b><span>Detektiv-Rekord</span></div><div class="stat"><b>${S.best.exam != null ? S.best.exam + '%' : '–'}</b><span>beste Prüfung</span></div></div>
+  <div class="statgrid" style="margin-top:10px"><div class="stat"><b>${S.nwa.n}</b><span>Scoring-Aufgaben</span></div><div class="stat"><b>${S.best.paper != null ? S.best.paper + '%' : '–'}</b><span>Prüfung auf Papier</span></div><div class="stat"><b>${S.best.exam != null ? S.best.exam + '%' : '–'}</b><span>bester Schnelltest</span></div></div>
   <div class="sec-title">Abzeichen · ${got} / ${BADGES.length}</div>
   <div class="badges">${BADGES.map(b => `<div class="bdg ${S.badges[b.id] ? '' : 'lock'}"><div class="e">${b.e}</div><b>${b.n}</b><span>${b.d}</span></div>`).join('')}</div>
   <div class="sec-title">Letzte 14 Tage</div>
@@ -1037,7 +926,7 @@ function me() {
   <div class="sec-title">Einstellungen</div>
   <div class="card" style="padding:4px 18px">
     <div class="setrow"><div class="lbl">Design</div><div class="minisel" id="theme">${[['auto', 'Auto'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([k, l]) => `<button data-th="${k}" class="${S.settings.theme === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
-    <div class="setrow"><div class="lbl">Ergänzungswissen<small>${nz} Zusatzkarten, die über die Unterlagen hinausgehen</small></div>${sw('extra', S.settings.extra)}</div>
+    ${nz ? `<div class="setrow"><div class="lbl">Ergänzungswissen<small>${nz} Zusatzkarten, die über die Unterlagen hinausgehen</small></div>${sw('extra', S.settings.extra)}</div>` : ''}
     <div class="setrow"><div class="lbl">Vibration<small>Feedback bei Antworten (Android)</small></div>${sw('vibrate', S.settings.vibrate)}</div>
   </div>
   <div class="sec-title">Deine Karten</div>

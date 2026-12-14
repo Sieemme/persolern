@@ -1,117 +1,25 @@
 'use strict';
 /* Spiele-Daten für PersoLern
-   Kreuz  – Kreuzworträtsel mit Lösungswort
-   FEHLER / DET – Anschreiben-Detektiv: Welcher Fehler vom Infoblatt steckt im Satz?
+   FEHLER / DET – Anschreiben-Detektiv: Was ist das Problem am Satz? (Fehler in Alltagssprache, nicht als Fachbegriff)
    CVERR  – Lebenslauf-Doktor: mögliche Fehler im Lebenslauf
    ADS    – Anzeigen-Baukasten: Schnipsel den 5 Bausteinen zuordnen (+ AGG-Stolperstein)
    FRAGEN – Darf man das fragen? Zulässige und unzulässige Fragen in Fragebogen und Vorstellungsgespräch
    ETEST  – Einstellungstest: die Zahlenreihen vom Testblatt der Präsentation (mit Lösung und Regel)
    Alle Personen und Firmen außer dem Fall CTE sind erfunden. */
 
-const Kreuz = (() => {
-  const pick = a => a[Math.floor(Math.random() * a.length)];
-  // [Lösung, Hinweis] – Umlaute als ein Buchstabe, ß als SS
-  const POOL = [
-    ['PERSONALBEDARF', 'Wie viele Arbeitskräfte zusätzlich gebraucht werden'],
-    ['BESCHAFFUNG', 'Personal…: Mitarbeiter von innen oder außen gewinnen'],
-    ['ANFORDERUNGEN', 'Was der Bewerber mitbringen soll (…profil)'],
-    ['AUFGABEN', 'Was man auf der Stelle tut – Baustein „Ihre …“'],
-    ['STELLENANZEIGE', 'Hat fünf Bausteine: Wir sind, Aufgaben, Profil, Wir bieten, Bewerbung'],
-    ['INTERN', 'Beschaffung mit Mitarbeitern aus dem eigenen Haus'],
-    ['EXTERN', 'Beschaffung vom Arbeitsmarkt'],
-    ['VERSETZUNG', 'Interner Weg: Wechsel in eine andere Abteilung'],
-    ['BEFÖRDERUNG', 'Interner Weg: Aufstieg auf eine höhere Stelle'],
-    ['BETRIEBSBLINDHEIT', 'Nachteil intern: Fehler im eigenen Betrieb nicht mehr sehen'],
-    ['HEADHUNTER', 'Externer Vermittler für Fach- und Führungskräfte'],
-    ['ZEITARBEIT', 'Arbeitskräfte von einer anderen Firma ausleihen'],
-    ['MEHRARBEIT', 'Interne Lösung ohne Stellenwechsel: Überstunden'],
-    ['KENNZIFFER', 'Damit die Bewerbung der richtigen Stelle zugeordnet wird'],
-    ['KANNANFORDERUNG', '„idealerweise“, „von Vorteil“ – keine Pflicht'],
-    ['GLEICHBEHANDLUNG', 'Das G in der Mitte von AGG'],
-    ['DIVERS', 'Das d in (m/w/d)'],
-    ['DECKBLATT', 'Erste Seite in der Mappe'],
-    ['FRAGEBOGEN', 'Personal…: einheitliches Formular, das jeder Bewerber ausfüllt'],
-    ['ROLLENSPIEL', 'Übung im Assessmentcenter, z. B. ein Verkaufsgespräch'],
-    ['LICHTBILD', 'Gehört laut Präsentation zur vollständigen Bewerbung (Foto)'],
-    ['VORENTSCHEIDUNG', 'Die Einladung zum Gespräch gilt als erste …'],
-    ['FÜHRUNGSKRAFT', 'Für sie setzt man vor allem ein Assessmentcenter ein'],
-    ['ANSCHREIBEN', 'Liegt lose obendrauf, nicht in der Mappe'],
-    ['BÜROKLAMMER', 'Damit wird das Anschreiben oben festgesteckt'],
-    ['LEBENSLAUF', 'Kommt direkt nach dem Deckblatt'],
-    ['KOPIEN', 'So verschickt man Zeugnisse – nie als Original'],
-    ['AKTUALITÄT', 'Zeugnisse sortiert nach … und Relevanz'],
-    ['RELEVANZ', 'Zeugnisse sortiert nach Aktualität und …'],
-    ['LAYOUT', 'Abheben lieber über den Inhalt als über das …'],
-    ['TABELLARISCH', 'So ist der Lebenslauf üblicherweise aufgebaut'],
-    ['LÜCKENLOS', 'Lebenslauf: wahrheitsgetreu und …'],
-    ['WAHRHEITSGETREU', 'Lebenslauf: … und lückenlos'],
-    ['UNTERSCHRIFT', 'Damit endet der Lebenslauf (nach Ort und Datum)'],
-    ['CHRONOLOGISCH', 'Reihenfolge der Daten im Lebenslauf'],
-    ['MIMIK', 'Analysieren Personalentscheider am Foto (neben Aussehen)'],
-    ['SYMPATHIE', 'Soll das Bewerbungsfoto auslösen'],
-    ['PASSBILD', 'Das Bewerbungsfoto ist etwas größer als ein …'],
-    ['LEERFLOSKELN', 'Fehler: bloßes Aufzählen von Schlagworten'],
-    ['UNIKATE', 'Tipp: Nur … verschicken'],
-    ['PROFILLOSIGKEIT', 'Fehler: zu allgemeines Anschreiben'],
-    ['SCHUBLADE', 'Vorgefertigte Anschreiben aus der …'],
-    ['VORAUSSETZUNGEN', 'Tipp: Auf … eingehen'],
-    ['GEWICHTUNG', 'Muss in der Scoring-Tabelle zusammen 100 % ergeben'],
-    ['BEWERTUNG', 'Punkte 1 bis 5 in der Scoring-Tabelle'],
-    ['NUTZWERTANALYSE', 'Anderer Name für die Scoring-Tabelle'],
-    ['OBJEKTIVITÄT', 'Absolute … ist bei der Scoring-Tabelle nicht möglich'],
-    ['ZEITAUFWAND', 'Nachteil der Scoring-Tabelle laut Mitschrift'],
-    ['ENDAUSWAHL', 'Dafür ist die Scoring-Tabelle sinnvoll'],
-    ['VERGLEICH', 'Scoring-Tabelle ermöglicht einen direkten …'],
-    ['KRITERIEN', 'Hard und Soft Skills in der Scoring-Tabelle'],
-    ['MOTIVATION', 'Soft Skill: Laura und Kevin bekommen hier 5 Punkte'],
-    ['PÜNKTLICHKEIT', 'Kriterium, bei dem alle drei Bewerber 0 Punkte bekamen'],
-    ['BERUFSERFAHRUNG', 'Hier holt Laura gegenüber Markus 50 Punkte Vorsprung'],
-    ['KONSTRUKTEUR', 'Kriterium mit 20 % Gewichtung in der Unterrichts-NWA'],
-    ['INITIATIV', '…bewerbung: ohne ausgeschriebene Stelle'],
-    ['ARBEITSZEUGNIS', 'Beurteilt Leistung und Verhalten beim Ausscheiden'],
-    ['ZERTIFIKAT', 'Nachweis einer Weiterbildung'],
-    ['MECHANIKER', 'Industrie… – Ausbildung von Markus Hoffmann'],
-    ['PRODUKTDESIGNERIN', 'Technische … – Ausbildung von Laura Schneider'],
-    ['BÜROMANAGEMENT', 'Kevin Müller ist Kaufmann für …'],
-    ['GRUNDKENNTNISSE', 'So beschreibt Markus seine CAD-Erfahrung'],
-    ['VERHANDLUNGSSACHE', 'Was „leistungsgerechte Vergütung“ meist heißt'],
-  ];
-  const SOLS = ['MAPPE', 'PROFIL', 'SCORING', 'ZEUGNIS', 'STELLE', 'PUNKTE', 'TALENT', 'KARRIERE', 'BEWERBER', 'ANZEIGE', 'SKILLS', 'FOTO'];
-  const norm = s => String(s).toUpperCase().replace(/Ä/g, 'AE').replace(/Ö/g, 'OE').replace(/Ü/g, 'UE').replace(/ß/g, 'SS').replace(/[^A-Z]/g, '');
-
-  function tryBuild(sol) {
-    const used = new Set(), rows = [];
-    for (const ch of sol) {
-      const cand = POOL.filter(([w]) => !used.has(w) && w.includes(ch) && !norm(w).includes(sol) && !sol.includes(norm(w)));
-      if (!cand.length) return null;
-      const [w, clue] = pick(cand), pos = [...w].map((c, i) => (c === ch ? i : -1)).filter(i => i >= 0);
-      used.add(w); rows.push({ w, clue, k: pick(pos) });
-    }
-    const L = Math.max(...rows.map(r => r.k)), Rt = Math.max(...rows.map(r => r.w.length - 1 - r.k));
-    return { sol, rows, L, width: L + 1 + Rt };
-  }
-  function build(sol) {
-    sol = sol || pick(SOLS);
-    let best = null;
-    for (let i = 0; i < 80; i++) { const b = tryBuild(sol); if (b && (!best || b.width < best.width)) best = b; }
-    return best;
-  }
-  return { build, norm, SOLS, POOL };
-})();
-
 // ───────────── Anschreiben-Detektiv ─────────────
 const FEHLER = {
-  anf: { n: 'Anforderungen nicht erkannt', tip: 'Auf Voraussetzungen eingehen' },
-  profil: { n: 'Profillosigkeit', tip: 'Von der Masse abheben' },
-  ehrlich: { n: 'Kontraproduktive Ehrlichkeit', tip: 'Negatives verschweigen' },
-  floskel: { n: 'Leerfloskeln', tip: 'Worte mit Inhalt füllen' },
-  negativ: { n: 'Nicht- und Negativformulierungen', tip: 'Deutlich und konkret' },
-  selbst: { n: 'Übertriebene positive Selbstbewertung', tip: 'Beschreiben statt bewerten' },
-  schublade: { n: 'Vorgefertigtes Anschreiben aus der Schublade', tip: 'Nur Unikate verschicken' },
-  luecke: { n: 'Lücken in der Biografie', tip: 'Pausen schlüssig erklären' },
-  konkret: { n: 'Zu wenig konkrete Angaben über die Tätigkeiten', tip: 'Positionen stichpunktartig umreißen' },
-  beleg: { n: 'Keine Belege für angeführte Tätigkeiten', tip: 'Alle Angaben durch Zeugnisse belegen' },
-  privat: { n: 'Überflüssige persönliche Angaben', tip: 'Weglassen' },
+  anf: { n: 'Geht an der Stelle vorbei', tip: 'Auf das eingehen, was die Anzeige verlangt' },
+  profil: { n: 'Zu allgemein – kein eigenes Profil', tip: 'Zeigen, was einen besonders macht' },
+  ehrlich: { n: 'Macht sich selbst schlecht', tip: 'Schwächen nicht von sich aus erwähnen (aber nicht lügen)' },
+  floskel: { n: 'Leere Schlagworte ohne Beleg', tip: 'Mit einem konkreten Beispiel zeigen' },
+  negativ: { n: 'Umständlich verneint statt klar gesagt', tip: 'Positiv und konkret sagen, was man kann' },
+  selbst: { n: 'Lobt sich selbst zu sehr', tip: 'Beschreiben, was man gemacht hat – bewerten tut der Personaler' },
+  schublade: { n: '08/15 – passt auf jede Firma', tip: 'Jedes Anschreiben auf die Stelle zuschneiden' },
+  luecke: { n: 'Unerklärte Lücke', tip: 'Pausen kurz und ehrlich erklären' },
+  konkret: { n: 'Zu ungenau', tip: 'Position und Aufgaben konkret nennen' },
+  beleg: { n: 'Behauptung ohne Nachweis', tip: 'Mit Zeugnis oder Zertifikat belegen' },
+  privat: { n: 'Privates, das nicht hineingehört', tip: 'Weglassen' },
 };
 // [Satz, Quelle, richtiger Fehler (oder 'ok'; Array = mehrere richtig), Erklärung]
 const DET = [

@@ -395,7 +395,7 @@ details.vl .tbl { margin-top: 6px; font-size: .86rem; }
 
 /* ── Spickzettel ── */
 .note h3 { font-size: 1.05rem; margin: 22px 0 10px; }
-.note .lead { color: var(--muted); margin: 0 0 12px; }
+.note .lead { color: var(--text); margin: 0 0 12px; padding: 11px 14px; border-radius: 14px; background: var(--card2); border: 1.5px solid var(--line2); line-height: 1.5; font-size: 1.02rem; }
 .note figure { margin: 14px 0; border-radius: 18px; padding: 10px; background-color: var(--card2); background-image: linear-gradient(var(--paper) 1px, transparent 1px), linear-gradient(90deg, var(--paper) 1px, transparent 1px); background-size: 14px 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .note figcaption { text-align: center; font-size: .78rem; color: var(--muted); margin-top: 6px; }
 .note ul, .note ol { padding-left: 20px; margin: 8px 0; }
@@ -528,33 +528,6 @@ details.qa[open] summary { color: var(--accent); }
 .dscore .pts { color: var(--accent); }
 
 /* Kreuzworträtsel */
-.cwwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 6px 16px 10px; scrollbar-width: thin; }
-.cw { display: flex; flex-direction: column; gap: 3px; width: max-content; margin: 0 auto; }
-.cwr { display: flex; align-items: center; cursor: pointer; }
-.cwr .no { width: 24px; font-size: .7rem; font-weight: 800; color: var(--muted); text-align: right; padding-right: 6px; flex: none; }
-.cwc { width: var(--cs, 24px); height: var(--cs, 24px); flex: none; border: 1.5px solid var(--line2); margin-left: -1.5px; background: var(--card); display: grid; place-items: center; font-weight: 800; font-size: calc(var(--cs, 24px) * .55); color: var(--text); }
-.cwc.gap { border-color: transparent; background: transparent; }
-.cwc.sol { background: color-mix(in srgb, var(--warn) 22%, var(--card)); border-color: var(--warn); position: relative; z-index: 1; }
-.cwr.act .cwc:not(.gap):not(.sol) { border-color: var(--accent); background: var(--acc-bg); }
-.cwr.done .cwc:not(.gap):not(.sol) { color: var(--good); }
-.cwc .h { color: var(--accent); }
-.cwclue { font-weight: 650; font-size: 1.02rem; line-height: 1.45; }
-.cwclue .n { display: inline-grid; place-items: center; min-width: 26px; height: 26px; border-radius: 8px; background: var(--grad); color: #fff; font-weight: 800; font-size: .8rem; margin-right: 8px; vertical-align: 1px; padding: 0 5px; }
-.cwin { display: flex; gap: 8px; margin-top: 12px; }
-.cwin input { flex: 1; min-width: 0; font: 800 1.12rem/1 system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--line2); background: var(--card2); color: var(--text); outline: none; }
-.cwin input:focus { border-color: var(--accent); }
-.cwin input.no { border-color: var(--bad); animation: shake .35s; }
-.cwin .btn { padding: 12px 14px; }
-.cwmeta { display: flex; justify-content: space-between; gap: 8px; font-size: .8rem; color: var(--muted); font-weight: 700; margin-top: 10px; }
-.cwmeta button { color: var(--accent); font-weight: 800; font-size: .8rem; }
-.cwsol { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; margin: 14px 0 4px; }
-.cwsol span { width: 28px; height: 34px; border-radius: 8px; display: grid; place-items: center; font-weight: 900; background: color-mix(in srgb, var(--warn) 22%, var(--card)); border: 1.5px solid var(--warn); }
-.cwlist { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
-.cwlist button { text-align: left; padding: 9px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-size: .88rem; line-height: 1.35; display: flex; gap: 8px; width: 100%; }
-.cwlist button .n { font-weight: 800; color: var(--muted); min-width: 22px; }
-.cwlist button.done { opacity: .55; }
-.cwlist button.done .t { text-decoration: line-through; }
-.cwlist button.act { border-color: var(--accent); background: var(--acc-bg); }
 
 /* Schaubilder: Ergänzungen */
 .art .xln { fill: none; stroke: var(--bad); stroke-width: 3; stroke-linecap: round; }
@@ -832,18 +805,6 @@ details.qa[open] summary { color: var(--accent); }
 
 /* ═════════ RoboLern 2: Fachbegriffe & Wortlaut ═════════ */
 mark.kw { background: color-mix(in srgb, var(--hl) 42%, transparent); color: inherit; font-weight: 700; border-radius: 4px; padding: 0 .14em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-mark.kw.hit { background: var(--good-bg); color: var(--good); box-shadow: inset 0 -2px 0 var(--good); }
-mark.kw.miss { background: var(--bad-bg); color: var(--bad); box-shadow: inset 0 -2px 0 var(--bad); }
-.note.cover mark.kw { color: transparent; background: repeating-linear-gradient(135deg, var(--card2) 0 6px, color-mix(in srgb, var(--accent) 16%, var(--card2)) 6px 12px); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 45%, transparent); cursor: pointer; user-select: none; -webkit-user-select: none; }
-.note.cover mark.kw.open { color: inherit; background: color-mix(in srgb, var(--hl) 42%, transparent); box-shadow: none; animation: pop .2s ease; }
-.coverbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
-.coverbar .btn { padding: 9px 14px; font-size: .9rem; }
-.covhint { font-size: .82rem; margin: 0 4px 10px; }
-.ms { position: relative; padding: 12px 14px; border-radius: 12px; background: var(--hand-bg); border-left: 4px solid var(--hand); margin: 12px 0; line-height: 1.6; }
-.ms::before { content: "✍️ Aus den Unterlagen – genau so lernen"; display: block; font-size: .66rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--hand); margin-bottom: 4px; }
-.ms p { margin: 6px 0; } .ms > p:first-of-type { margin-top: 0; } .ms > :last-child { margin-bottom: 0; }
-.ms .tbl { margin: 8px 0 0; }
-.answer.ms { border: 0; border-left: 4px solid var(--hand); background: var(--hand-bg); }
 .answer .ax { margin-top: 8px; font-size: .9rem; color: var(--muted); }
 .ex { padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--hl) 12%, var(--card)); border: 1.5px dashed color-mix(in srgb, var(--hl) 60%, var(--line2)); font-size: .9rem; margin: 10px 0; line-height: 1.5; }
 .formel { text-align: center; font-weight: 800; font-size: 1.08rem; padding: 10px; border-radius: 12px; background: var(--card); border: 1.5px solid var(--line2); margin: 10px 0; }
@@ -863,11 +824,6 @@ dl.gloss dd { margin: 2px 0 0; color: var(--muted); font-size: .92rem; padding-b
 .sayin:focus { border-color: var(--accent); }
 .sayin:disabled { opacity: .75; }
 .sayin.gone { display: none; }
-.kwscore { margin-top: 10px; padding: 10px 14px; border-radius: 14px; font-size: .95rem; line-height: 1.45; animation: pop .25s ease; }
-.kwscore .muted { font-size: .78rem; }
-.kwscore.ok { background: var(--good-bg); } .kwscore.ok b { color: var(--good); }
-.kwscore.mid { background: var(--warn-bg); } .kwscore.mid b { color: var(--warn); }
-.kwscore.no { background: var(--bad-bg); } .kwscore.no b { color: var(--bad); }
 .rate .btn.sug { outline: 3px solid var(--text); outline-offset: 2px; }
 
 /* Fachbegriff eintippen / Rechnen */
@@ -1090,3 +1046,29 @@ body::before { background-image: linear-gradient(90deg, transparent 27px, var(--
 .lbox.dim { opacity: .5; }
 .lbx.locked .lbox { pointer-events: none; }
 @media (max-width: 380px) { .zn { min-width: 38px; padding: 9px 6px; font-size: 1.02rem; } }
+
+/* ── Verstehen statt auswendig: Kernideen, Musterantwort, Kernpunkte abhaken ── */
+.kern { margin: 14px 0; padding: 12px 14px; border-radius: 14px; background: var(--acc-bg); border: 1.5px solid color-mix(in srgb, var(--accent) 40%, transparent); line-height: 1.5; }
+.kern::before { content: "🎯 Das musst du verstanden haben"; display: block; font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); margin-bottom: 6px; }
+.kern ul { margin: 0; padding-left: 20px; }
+.kern li { margin: 5px 0; }
+.muster { margin: 18px 0 10px; padding: 12px 14px; border-radius: 14px; background: var(--hand-bg); border: 1.5px dashed var(--hand); line-height: 1.6; }
+.muster .mq { font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--hand); }
+.muster .mfq { font-weight: 800; margin: 6px 0 4px; }
+.muster .mfa { font-size: .97rem; }
+.pts-h { display: flex; flex-direction: column; gap: 2px; margin-bottom: 2px; }
+.pts-h span { font-size: .8rem; color: var(--muted); }
+.answer .ptlist { margin-top: 8px; }
+.answer .ptlist .mopt { background: var(--card); font-weight: 600; }
+.ptscore { margin: 0 0 10px; padding: 9px 14px; border-radius: 14px; font-size: .95rem; text-align: center; animation: pop .25s ease; }
+.ptscore.ok { background: var(--good-bg); } .ptscore.ok b { color: var(--good); }
+.ptscore.mid { background: var(--warn-bg); } .ptscore.mid b { color: var(--warn); }
+.ptscore.no { background: var(--card2); } .ptscore.no b { color: var(--text); }
+.ptl { margin: 6px 0 0; padding-left: 20px; }
+.ptl li { margin: 3px 0; }
+.ci .ca .ptl { margin: 0; }
+.wrong .ptl { font-size: .88rem; color: var(--muted); }
+.wrong .ptl.miss li::marker { color: var(--bad); }
+.pp-cta { border-color: var(--hand); background: linear-gradient(135deg, var(--hand-bg), var(--card) 70%); }
+.pp-cta .fd-cta-n { color: var(--hand); }
+.pp-cta .bar > i { background: var(--hand); }
