@@ -181,6 +181,54 @@ const Art = (() => {
     return svg(236, 146, s);
   };
 
+  // ── Bewerberauswahl: Trichter von vielen Bewerbern bis zur Zusage ──
+  D.auswahl = () => {
+    const L = [['📁', 'Unterlagen · Scoring-Tabelle', 'c4'], ['🗣️', 'Vorstellungsgespräch', 'c3'], ['📝', 'Fragebogen · Test', 'c6'], ['👔', 'Assessmentcenter', 'c5']];
+    let s = '';
+    [40, 70, 100, 130, 160, 190, 220].forEach((x, i) => { s += person(x, 8 + (i % 2) * 4, 'c2', .55); });
+    L.forEach(([e, l, c], i) => {
+      const y = 30 + i * 26, w = 236 - i * 40, x = 130 - w / 2;
+      s += `<g class="${c}"><rect class="soft" x="${x}" y="${y}" width="${w}" height="22" rx="7"/></g>` + T(130, y + 15, `${e} ${l}`, 'tb t9');
+    });
+    s += arrow(130, 133, 130, 145) + person(130, 152, 'c1', .6) + T(144, 166, 'Zusage', 'tb t9', 'start');
+    return svg(260, 172, s);
+  };
+
+  // ── Vorstellungsgespräch: Personaler und Bewerber am Tisch ──
+  D.gespraech = () => {
+    let s = person(64, 62, 'c4') + person(176, 62, 'c3') + '<path class="ln2" d="M36,86H204"/>';
+    s += box(18, 8, 96, 32, 'bx', 12) + '<path class="bx" d="M52,39L58,50L66,39Z"/>' + T(66, 28, 'Erzählen Sie …', 't9');
+    s += box(128, 8, 96, 32, 'bxh', 12) + '<path class="bxh" d="M170,39L176,50L184,39Z"/>' + T(176, 28, 'Meine Frage: …', 'tb t9');
+    s += T(64, 104, 'Personaler', 't9 tm') + T(176, 104, 'Bewerber', 't9 tm');
+    return svg(240, 112, s);
+  };
+
+  // ── Assessmentcenter: Gruppe am Tisch, Präsentation am Flipchart ──
+  D.ac = () => {
+    let s = '<ellipse class="bx2" cx="92" cy="80" rx="66" ry="14"/>';
+    [[42, 56, 'c4'], [74, 48, 'c3'], [110, 48, 'c6'], [142, 56, 'c5']].forEach(([x, y, c]) => { s += person(x, y, c, .8); });
+    s += box(178, 22, 58, 46, 'bx', 4) + '<path class="ln" d="M186,58L198,46L210,52L228,32"/><path class="ln1" d="M192,68L186,90M222,68L228,90"/>';
+    s += person(166, 70, 'c1', .7);
+    s += T(207, 16, 'Präsentation', 't9 tm') + T(92, 112, 'Gruppendiskussion · Rollenspiel', 't9 tm');
+    return svg(244, 120, s);
+  };
+
+  // ── Darf man das fragen? ──
+  D.fragen = () => {
+    let s = box(12, 10, 124, 56, 'bx', 14) + '<path class="bx" d="M40,64L32,82L58,64Z"/>' + '<path d="M41,63H57" style="stroke:var(--card);stroke-width:2.4"/>' + T(74, 43, 'Sind Sie …?', 'tb t13');
+    s += `<g class="c5"><circle class="solid" cx="164" cy="30" r="15"/></g><path class="icw" d="M157,30l5,5 9,-10"/>`;
+    s += `<g class="c1"><circle class="solid" cx="164" cy="74" r="15"/></g><path class="icw" d="M158,68l12,12M170,68l-12,12"/>`;
+    return svg(192, 96, s);
+  };
+
+  // ── Einstellungstest: Zahlenreihe und Stoppuhr ──
+  D.etest = () => {
+    let s = T(100, 18, 'Zahlenreihe', 't9 tm');
+    ['2', '4', '8', '16', '?'].forEach((v, i) => { const x = 8 + i * 38, q = v === '?'; s += box(x, 28, 32, 32, q ? 'bxh' : 'bx', 7) + T(x + 16, 49, v, `tb t13${q ? ' qt' : ''}`); });
+    s += '<circle class="ring" cx="100" cy="84" r="12"/><path class="ln2" d="M100,84V77M100,84l5,3M96,69h8"/>';
+    return svg(200, 104, s);
+  };
+
   // ── Spiele ──
   D.kreuz = () => {
     const W = [['STELLE', 1], ['ZEUGNIS', 1], ['MAPPE', 1], ['FIRMA', 3]], cs = 20, x0 = 70;

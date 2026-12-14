@@ -1071,3 +1071,22 @@ body::before { background-image: linear-gradient(90deg, transparent 27px, var(--
 .autext summary::before { content: "▸ "; color: var(--accent); }
 .autext[open] summary::before { content: "▾ "; }
 .autext p { margin: 8px 0; line-height: 1.5; font-size: .94rem; }
+
+/* ═════════ Einstellungstest ═════════ */
+.zr { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 16px 0 4px; }
+.zn { min-width: 44px; padding: 10px 8px; border-radius: 12px; background: var(--card2); border: 1px solid var(--line); font-weight: 800; font-size: 1.12rem; text-align: center; font-variant-numeric: tabular-nums; }
+.zn.q { min-width: 64px; background: var(--warn-bg); border: 2px solid var(--warn); color: var(--warn); }
+.zn.q.ok { background: var(--good-bg); border-color: var(--good); color: var(--good); }
+.zn.q.no { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.zn.q s { color: var(--muted); font-weight: 600; margin-right: 4px; }
+.keypad.locked button { opacity: .45; pointer-events: none; }
+.lbx { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 16px; }
+.lbox { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 2px 8px; border-radius: 12px; background: var(--card2); border: 1.5px solid var(--line); transition: border-color .15s, background .15s; }
+.lbox .lg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 6px; font-weight: 800; font-size: 1.02rem; }
+.lbox .lg i { font-style: normal; width: 1.1em; text-align: center; }
+.lbox small { color: var(--muted); font-weight: 700; }
+.lbox.ok { border-color: var(--good); background: var(--good-bg); }
+.lbox.no { border-color: var(--bad); background: var(--bad-bg); animation: shake .35s; }
+.lbox.dim { opacity: .5; }
+.lbx.locked .lbox { pointer-events: none; }
+@media (max-width: 380px) { .zn { min-width: 38px; padding: 9px 6px; font-size: 1.02rem; } }

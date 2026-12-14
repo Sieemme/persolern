@@ -2,6 +2,8 @@
 /* Lerninhalte – PersoLern · Personal & Bewerbung (Betriebswirtschaft, Bereich Leistungserstellung)
    Quellen: Nutzwertanalyse „Bewerberauswahl“ (Unterrichtsblatt mit Lösung), Infoblatt „Die Bewerbungsmappe“
    (äußere Form, Fehler & Tipps, Deckblatt, Foto, Lebenslauf), drei Anschreiben an die CTE Entwicklungen GmbH
+   die Präsentation „Bewerber auswählen und einstellen“ (Bewerberauswahl Maschinenbau: Auswahlmethoden, vollständige
+   Bewerbung, Nutzen der Scoring-Tabelle, Vorstellungsgespräch, Fragebogen, Einstellungstests, Assessmentcenter)
    und die Mitschrift „Scoring-Tabelle“ mit dem Prüfungsstoff:
      Stellenanzeige komplett · „zwischen den Zeilen lesen“ · Personalbeschaffung intern/extern · Präsentation Bewerber · (Reflexion nicht)
    Zu Stellenanzeige und Personalbeschaffung gibt es kein Blatt → Inhalte nach dem üblichen BWL-Schulstoff.
@@ -21,6 +23,7 @@ const TOPICS = [
   { id: 'mappe', name: 'Die Bewerbungsmappe', art: 'mappe', stoff: 1, desc: 'Äußere Form · Anschreiben lose obendrauf · Deckblatt · Foto · Kopien statt Originale' },
   { id: 'fehler', name: 'Fehler & Tipps im Anschreiben', art: 'fehler', stoff: 1, desc: 'Die typischen Fehler vom Infoblatt – und wie man es besser macht' },
   { id: 'lebenslauf', name: 'Der Lebenslauf', art: 'lebenslauf', stoff: 1, desc: 'tabellarisch, wahrheitsgetreu, lückenlos · Inhalte · Ort, Datum, Unterschrift' },
+  { id: 'auswahl', name: 'Bewerberauswahl: die Methoden', art: 'auswahl', stoff: 1, desc: 'Unterlagen auswerten · Vorstellungsgespräch · Fragebogen · Einstellungstests · Assessmentcenter' },
   { id: 'nwa', name: 'Nutzwertanalyse (Scoring-Tabelle)', art: 'nwa', stoff: 1, desc: 'Kriterien, Gewichtung, Punkte 1–5 · Ergebnis = Gewichtung · Bewertung · Grenzen' },
   { id: 'fall', name: 'Fall CTE: drei Bewerber im Vergleich', art: 'fall', stoff: 1, desc: 'Laura Schneider, Markus Hoffmann, Kevin Müller – analysieren, bewerten, präsentieren' },
 ];
@@ -28,6 +31,7 @@ const TOPICS = [
 // Prüfungsstoff laut Mitschrift (Startseite)
 const STOFF = [
   { id: 'scoring', e: '⚖️', t: 'Scoring-Tabelle', sub: 'Nutzwertanalyse rechnen und beurteilen', topics: ['nwa'] },
+  { id: 'auswahl', e: '🧩', t: 'Bewerberauswahl: die Methoden', sub: 'Präsentation: Gespräch, Fragebogen, Tests, Assessmentcenter', topics: ['auswahl'] },
   { id: 'anz', e: '📰', t: 'Stellenanzeige komplett', sub: '5 Bausteine, Muss/Kann, AGG', topics: ['anz'] },
   { id: 'zeilen', e: '🔍', t: 'Zwischen den Zeilen lesen', sub: 'Anzeigen und Anschreiben entschlüsseln', topics: ['zeilen'] },
   { id: 'besch', e: '🏢', t: 'Personalbeschaffung intern / extern', sub: 'Wege, Vor- und Nachteile', topics: ['besch'] },
@@ -36,7 +40,7 @@ const STOFF = [
 
 const CARDS = [
   // ───────────── Überblick: Begriffe & roter Faden ─────────────
-  { id: 'u1', topic: 'ueber', t: 'flash', q: 'Der rote Faden: Wie läuft eine Stellenbesetzung im Großen und Ganzen ab?', a: '[[Personalbedarf]] erkennen → [[Personalbeschaffung]] (intern oder extern, z. B. mit einer [[Stellenanzeige]]) → Bewerbungen kommen an ([[Bewerbungsmappe]]: Anschreiben, Lebenslauf, Zeugnisse) → [[Vorauswahl]]: Unterlagen prüfen, [[zwischen den Zeilen lesen]] → [[Endauswahl]] mit der [[Scoring-Tabelle]] (Nutzwertanalyse) → Vorstellungsgespräch → Entscheidung.', art: 'ueber' },
+  { id: 'u1', topic: 'ueber', t: 'flash', q: 'Der rote Faden: Wie läuft eine Stellenbesetzung im Großen und Ganzen ab?', a: '[[Personalbedarf]] erkennen → [[Personalbeschaffung]] (intern oder extern, z. B. mit einer [[Stellenanzeige]]) → Bewerbungen kommen an ([[Bewerbungsmappe]]: Anschreiben, Lebenslauf, Zeugnisse) → [[Vorauswahl]]: Unterlagen prüfen, [[zwischen den Zeilen lesen]] → [[Endauswahl]] mit der [[Scoring-Tabelle]] (Nutzwertanalyse) → [[Vorstellungsgespräch]] (evtl. Fragebogen, Einstellungstest, Assessmentcenter) → Entscheidung.', art: 'ueber' },
   { id: 'u2', topic: 'ueber', t: 'type', q: 'Wie heißt der Vorgang, bei dem ein Unternehmen benötigte Mitarbeiter <b>von innen oder von außen</b> gewinnt?', ans: [['Personalbeschaffung']] },
   { id: 'u3', topic: 'ueber', t: 'type', q: 'Wie heißt die Liste aller Anforderungen, die ein Bewerber für eine Stelle mitbringen soll – Ausbildung, Kenntnisse, persönliche Eigenschaften?', ans: [['Anforderungsprofil']] },
   { id: 'u4', topic: 'ueber', t: 'type', q: 'Das Gegenstück zum Anforderungsprofil beschreibt die <b>Stelle selbst</b>: Aufgaben, Verantwortung, Einordnung im Betrieb. Wie heißt sie?', ans: [['Stellenbeschreibung']] },
@@ -168,6 +172,30 @@ const CARDS = [
   { id: 'l12', topic: 'lebenslauf', t: 'tf', q: 'Der Lebenslauf wird auf dem gleichen Papier gedruckt wie das Bewerbungsschreiben.', c: true },
   { id: 'l13', topic: 'lebenslauf', t: 'mc', q: 'Was soll das <b>Bewerbungsfoto</b> laut Lebenslauf-Blatt vermitteln?', o: ['einen optischen Eindruck – gepflegte, anlassbezogene Kleidung und Freundlichkeit', 'möglichst viel Persönlichkeit – deshalb am besten ein lockeres Freizeit- oder Urlaubsfoto', 'einen neutralen Ausweis-Eindruck ohne Lächeln', 'gar nichts – es ist reine Formsache'], c: 0 },
 
+  // ───────────── Bewerberauswahl: die Methoden (Präsentation „Bewerber auswählen und einstellen“) ─────────────
+  { id: 'w1', topic: 'auswahl', t: 'say', q: 'Mit welchen <b>Methoden</b> wählt man Bewerber aus? (Präsentation)', a: '[[Auswertung der Bewerbungsunterlagen|Bewerbungsunterlagen auswerten]] (Scoring-Tabelle) · [[Vorstellungs- und Auswahlgespräch|Vorstellungsgespräch]] · [[Fragebogen]] · [[Einstellungstests]] (Persönlichkeitstests) · [[Assessmentcenter]] (Führungskräfte)', art: 'auswahl' },
+  { id: 'w2', topic: 'auswahl', t: 'match', q: 'Welche Auswahlmethode ist das?', pairs: [['Vorstellungsgespräch', 'Gesamtbild vervollständigen – der Bewerber kann selbst Fragen stellen'], ['Personalfragebogen', 'einheitliches Formular: Personalien, persönliche Verhältnisse, Sonstiges'], ['Einstellungstest', 'Zahlenreihen, „Was passt nicht in die Reihe?“, Persönlichkeitstest'], ['Assessmentcenter', 'Gruppendiskussion, Rollenspiel, Präsentation – für Führungskräfte']] },
+  { id: 'w3', topic: 'auswahl', t: 'cat', q: 'Gehört das <b>immer</b> zur vollständigen Bewerbung – oder nur, wenn es in der Stellenanzeige <b>angefordert</b> wird?', cats: ['immer', 'nur wenn angefordert'], items: [['Bewerbungsschreiben', 0], ['Lebenslauf', 0], ['Lichtbild', 0], ['Zeugniskopien', 0], ['Zertifikate über Schulungen oder Kurse', 1], ['Praktikumsbescheinigungen', 1], ['polizeiliches Führungszeugnis', 1]], x: 'Präsentation: <b>Besondere Unterlagen</b> – wenn in der Stellenanzeige angefordert. Die Zeugniskopien kommen in eine logische Reihenfolge.' },
+  { id: 'w4', topic: 'auswahl', t: 'mc', q: 'Wann legt man ein <b>polizeiliches Führungszeugnis</b> bei?', o: ['wenn es in der Stellenanzeige angefordert wird', 'immer – es gehört zu jeder vollständigen Bewerbung', 'nie – das darf ein Arbeitgeber nicht verlangen', 'nur bei einer internen Bewerbung'], c: 0, x: 'Es zählt zu den <b>besonderen Unterlagen</b> – wie Zertifikate und Praktikumsbescheinigungen: nur, wenn die Anzeige sie verlangt.' },
+  { id: 'w5', topic: 'auswahl', t: 'say', q: '<b>Vorstellungsgespräch</b>: Was bedeutet die Einladung – und welche zwei Aufgaben erfüllt das Gespräch? (Präsentation)', a: 'Die Einladung gilt als [[erste Vorentscheidung]]. Das Gespräch erfüllt zwei Aufgaben: die [[Vollendung des Gesamtbildes]] über den Bewerber – und der Bewerber hat die Möglichkeit, [[Fragen zu stellen|Fragen stellen]]. Bei der Fragestellung ist das [[AGG]] zu beachten.', art: 'gespraech' },
+  { id: 'w6', topic: 'auswahl', t: 'cat', q: 'Was zeigt sich im Vorstellungsgespräch? Persönliche oder äußere Eigenschaft? (Präsentation)', cats: ['persönliche Eigenschaft', 'äußere Eigenschaft'], items: [['Kontaktfähigkeit', 0], ['Selbstbewusstsein', 0], ['Energie', 0], ['Aussehen', 1], ['Benehmen', 1], ['Körpersprache', 1]] },
+  { id: 'w7', topic: 'auswahl', t: 'mc', q: 'Was heißt: „Die <b>Einladung</b> zum Vorstellungsgespräch gilt als <b>erste Vorentscheidung</b>“?', o: ['Man ist nach den Unterlagen in der engeren Wahl', 'Wer eingeladen wird, hat die Stelle praktisch sicher', 'Die Einladung ist bereits ein Vorvertrag mit dem Betrieb', 'Im Gespräch wird nur noch über das Gehalt verhandelt'], c: 0 },
+  { id: 'w8', topic: 'auswahl', t: 'mc', q: 'Die CTE will wissen, wie <b>kontaktfähig</b> und <b>selbstbewusst</b> Laura und Markus auftreten. Welche Methode verrät das am ehesten?', o: ['das Vorstellungsgespräch', 'die Zeugniskopien', 'das polizeiliche Führungszeugnis', 'die Scoring-Tabelle aus den Unterlagen'], c: 0, x: 'Das Gespräch vervollständigt das <b>Gesamtbild</b> – persönliche Eigenschaften wie Kontaktfähigkeit, Selbstbewusstsein oder Körpersprache zeigen sich erst dort.' },
+  { id: 'w9', topic: 'auswahl', t: 'tf', q: 'Im Vorstellungsgespräch darf der Arbeitgeber alles fragen, was ihn über den Bewerber interessiert.', c: false, x: 'Bei der Fragestellung ist das <b>AGG</b> zu beachten (Präsentation) – Fragen z. B. nach Schwangerschaft, Religion oder Familienplanung sind tabu.' },
+  { id: 'w10', topic: 'auswahl', t: 'mc', q: 'Was ist ein <b>Personalfragebogen</b>?', o: ['ein Formular des Betriebs, das jeder Bewerber gleich ausfüllt', 'ein Test für logisches Denken mit Zahlenreihen', 'die Liste der Fragen, die der Bewerber im Gespräch stellt', 'ein Bogen, auf dem Kollegen den Bewerber nach dem Probetag bewerten'], c: 0, x: 'Im Beispiel der Präsentation: Personalien, persönliche Verhältnisse, berufliche Beschäftigung, Sonstiges (Gehaltswunsch, Eintrittstermin …) – am Ende Datum und Unterschrift.' },
+  { id: 'w11', topic: 'auswahl', t: 'tf', q: 'Wer im Personalfragebogen eine <b>zulässige</b> Frage falsch beantwortet, riskiert, dass der Arbeitsvertrag angefochten wird.', c: true, x: 'So steht es am Ende des Fragebogens: Unrichtige Angaben können zur <b>Anfechtung des Arbeitsvertrages</b> führen. Bei einer Einstellung kommt der Fragebogen in die <b>Personalakte</b>.' },
+  { id: 'w12', topic: 'auswahl', t: 'cat', q: 'Fragebogen oder Vorstellungsgespräch in einem Industriebetrieb: Darf der Arbeitgeber das fragen?', cats: ['zulässig', 'unzulässig'], items: [['Wann können Sie die Arbeit aufnehmen?', 0], ['Sind Sie in ungekündigter Stellung?', 0], ['Welchen Gehaltswunsch haben Sie?', 0], ['Waren Sie schon einmal bei uns beschäftigt?', 0], ['Sind Sie schwanger?', 1], ['Welcher Religion gehören Sie an?', 1], ['Planen Sie in nächster Zeit Kinder?', 1], ['Sind Sie Mitglied einer Gewerkschaft?', 1]], x: 'Faustregel: Erlaubt ist, was für die <b>Stelle</b> wichtig ist. Was das <b>AGG</b> schützt oder reine Privatsache ist, ist tabu. Üben: <b>🗣️ Darf man das fragen?</b> im Reiter Spiele.' },
+  { id: 'w13', topic: 'auswahl', t: 'mc', q: 'Nach <b>Vorstrafen</b> darf der Arbeitgeber …', o: ['nur fragen, wenn sie für die Stelle wichtig sind', 'immer fragen – Vorstrafen gehen jeden Arbeitgeber etwas an', 'nie fragen – das verbietet das AGG ausnahmslos', 'nur fragen, wenn der Bewerber älter als 25 Jahre ist'], c: 0, x: 'Beispiel: Verkehrsdelikte bei einem Berufskraftfahrer, Diebstahl oder Betrug bei einer Kassiererin. Auch die Anmerkungen im Fragebogen der Präsentation zeigen: Nicht jede Frage nach Vorstrafen ist zulässig.' },
+  { id: 'w14', topic: 'auswahl', t: 'mc', z: 1, q: 'Im Gespräch wird eine Bewerberin gefragt, ob sie <b>schwanger</b> ist. Was darf sie tun?', o: ['die Unwahrheit sagen – ohne Folgen für den Arbeitsvertrag', 'nur wahrheitsgemäß antworten, sonst ist der Vertrag später nichtig', 'nur schweigen – eine falsche Antwort führt zur Anfechtung', 'nur das Gespräch abbrechen und sich beim Betriebsrat beschweren'], c: 0, x: 'Man spricht vom <b>„Recht zur Lüge“</b>: Auf eine unzulässige Frage darf man falsch antworten. Eine Anfechtung droht nur bei falschen Antworten auf <b>zulässige</b> Fragen.' },
+  { id: 'w15', topic: 'auswahl', t: 'mc', q: 'Was prüft ein <b>Einstellungstest</b> wie im Beispiel der Präsentation (Zahlenreihen vervollständigen, „Was passt nicht in die Reihe?“)?', o: ['logisches Denken – meist unter Zeitdruck', 'Fachwissen in der Konstruktion', 'Rechtschreibung und Ausdruck im Anschreiben', 'Auftreten und Körpersprache'], c: 0, x: 'Daneben gibt es <b>Persönlichkeitstests</b> (Präsentation). Selbst ausprobieren: <b>🔢 Einstellungstest</b> im Reiter Spiele.' },
+  { id: 'w16', topic: 'auswahl', t: 'mc', q: 'In der CTE-Tabelle hat <b>logisches Denken</b> 25 % – aus den Unterlagen ist es aber schwer zu erkennen. Welche Methode misst es am ehesten?', o: ['ein Einstellungstest', 'das Lichtbild', 'die Zeugniskopien in logischer Reihenfolge', 'ein polizeiliches Führungszeugnis'], c: 0 },
+  { id: 'w17', topic: 'auswahl', t: 'say', q: '<b>Assessmentcenter</b>: Einsatzbereich, Inhalte und Ziele des Arbeitgebers (Präsentation)', a: 'Einsatzbereich: [[gehobene Stellenbesetzung]] ([[Führungskraft]]). Inhalte: [[strukturierte Interviews]], [[Gruppendiskussionen]], [[Rollenspiele]] (Verkaufsgespräche), [[Präsentationsaufgaben]]. Ziele: [[Stärken]], [[Schwächen]] und [[Charaktereigenschaften]] erkennen, das Verhalten in [[Stresssituationen]] testen.', art: 'ac' },
+  { id: 'w18', topic: 'auswahl', t: 'multi', q: 'Was gehört laut Präsentation zu einem <b>Assessmentcenter</b>?', items: [['strukturierte Interviews', true], ['Gruppendiskussionen', true], ['Rollenspiele (z. B. Verkaufsgespräche)', true], ['Präsentationsaufgaben', true], ['Probearbeit an der Fräsmaschine', false], ['Nachreichen des Führungszeugnisses', false]] },
+  { id: 'w19', topic: 'auswahl', t: 'mc', q: 'Für welche Stelle setzt ein Betrieb am ehesten ein <b>Assessmentcenter</b> ein?', o: ['Teamleitung Konstruktion', 'Aushilfe im Lager für die Sommerferien', 'Ausbildung zum Industriemechaniker', 'Reinigungskraft im Bürogebäude'], c: 0, x: 'Ein Assessmentcenter ist aufwendig und teuer – es lohnt sich für die <b>gehobene Stellenbesetzung</b> (Führungskräfte).' },
+  { id: 'w20', topic: 'auswahl', t: 'type', q: 'Wie heißt das Formular, in dem der Bewerber vorgegebene Fragen zu Personalien, persönlichen Verhältnissen und Gehaltswunsch beantwortet?', ans: [['Personalfragebogen', 'Fragebogen', 'Bewerberfragebogen']] },
+  { id: 'w21', topic: 'auswahl', t: 'type', q: 'Welche Auswahlmethode mit Gruppendiskussionen, Rollenspielen und Präsentationsaufgaben setzt man vor allem bei <b>Führungskräften</b> ein?', ans: [['Assessmentcenter', 'Assessment-Center', 'Assessment Center', 'AC']] },
+  { id: 'w22', topic: 'auswahl', t: 'mc', q: 'Die CTE sucht einen Techniker (keine Führungskraft). Welches Vorgehen ist <b>angemessen</b>?', o: ['Unterlagen per Scoring-Tabelle, dann Gespräche – evtl. ein Test', 'ein zweitägiges Assessmentcenter mit Rollenspielen für alle 80 Bewerber', 'nur nach dem Lichtbild in der Bewerbung entscheiden', 'nur den Personalfragebogen auswerten, ganz ohne Gespräch'], c: 0 },
+
   // ───────────── Nutzwertanalyse (Scoring-Tabelle) ─────────────
   { id: 'n1', topic: 'nwa', t: 'say', q: 'Wie funktioniert die <b>Nutzwertanalyse</b> zur Bewerberauswahl? (kurz)', a: 'Man legt [[Auswahlkriterien]] fest ([[Hard Skills]] und [[Soft Skills]]), [[gewichtet]] sie in Prozent ([[Summe 100]] %), vergibt für jeden Bewerber [[Bewertungspunkte]] von [[1 bis 5]], rechnet [[Gewichtung · Bewertung]] = Ergebnis und bildet die [[Summe]]. Die [[höchste Summe]] zeigt den am besten geeigneten Bewerber.', art: 'nwa' },
   { id: 'n2', topic: 'nwa', t: 'type', q: 'Die Spalte „Ergebnis“ ist das Produkt aus …? (zwei Begriffe)', ans: [['Gewichtung'], ['Bewertung', 'Bewertungspunkte', 'Punkte']] },
@@ -188,6 +216,10 @@ const CARDS = [
   { id: 'n17', topic: 'nwa', t: 'mc', q: 'Zwei Bewerber liegen fast gleichauf (395 und 400). Was ist sinnvoll?', o: ['nicht blind übernehmen – Kriterien und Gewichtung prüfen, im Gespräch genauer vergleichen', 'immer den mit 400 nehmen – Zahlen lügen nicht', 'beide ablehnen', 'so lange an der Gewichtung drehen, bis der sympathischere der beiden Bewerber wieder vorne liegt'], c: 0 },
   { id: 'n18', topic: 'nwa', t: 'match', q: 'Die Spalten der Scoring-Tabelle – was steht wo?', pairs: [['Auswahlkriterium', 'z. B. CAD-Erfahrung, Motivation'], ['Gewichtung in %', 'wie wichtig das Kriterium ist'], ['Bewertungspunkte', 'wie gut der Bewerber es erfüllt (1–5)'], ['Ergebnis', 'Gewichtung · Bewertung']] },
   { id: 'n19', topic: 'nwa', t: 'mc', q: 'Ergebnis <b>60</b> bei einer Gewichtung von <b>15 %</b>. Wie viele Punkte hat der Bewerber bekommen?', o: ['4', '45', '75', '9'], c: 0, x: 'Rückwärts: 60 : 15 = 4 Punkte.' },
+  { id: 'n20', topic: 'nwa', t: 'say', q: 'Was ist der <b>Nutzen der Scoring-Tabelle</b>? (Präsentation)', a: 'Methode zur [[Entscheidungsfindung]] durch [[Punktebewertung]] von [[qualitativen]] und [[subjektiven]] Fakten, um diese [[vergleichbar]] zu machen.', art: 'nwa' },
+  { id: 'n21', topic: 'nwa', t: 'cloze', q: 'Die Scoring-Tabelle bewertet ___ und subjektive Fakten mit Punkten, um sie vergleichbar zu machen.', o: ['qualitative', 'quantitative', 'gesetzliche', 'finanzielle'], c: 0, x: 'Qualitativ = Eigenschaften, die man nicht direkt messen kann (Motivation, logisches Denken). Durch die Punkte werden sie vergleichbar.' },
+  { id: 'n22', topic: 'nwa', t: 'type', q: 'Mögliche Auswahlkriterien für einen <b>Techniker im Maschinenbau</b> (Präsentation): gute Englischkenntnisse, Reisebereitschaft, CAD-Kenntnisse – und welche Fähigkeit braucht man, um sich Bauteile dreidimensional vorzustellen?', ans: [['räumliches Vorstellungsvermögen', 'Vorstellungsvermögen', 'Raumvorstellung']] },
+  { id: 'n23', topic: 'nwa', t: 'multi', q: 'Welche <b>möglichen Auswahlkriterien</b> für einen Techniker im Maschinenbau nennt die Präsentation?', items: [['räumliches Vorstellungsvermögen', true], ['gute Englischkenntnisse', true], ['Reisebereitschaft', true], ['CAD-Kenntnisse', true], ['Buchhaltungskenntnisse', false], ['Familienstand', false]], x: 'Der Familienstand ist kein sachliches Kriterium – und mit Blick auf das AGG heikel.' },
 
   // ───────────── Fall CTE: drei Bewerber ─────────────
   { id: 'c1', topic: 'fall', t: 'match', q: 'Wer hat welche Ausbildung?', art: 'fall', pairs: [['Laura Schneider', 'Technische Produktdesignerin + Technikerin Maschinenbau'], ['Markus Hoffmann', 'Industriemechaniker + Techniker Maschinenbau'], ['Kevin Müller', 'Kaufmann für Büromanagement']] },
@@ -215,6 +247,8 @@ const FACTS = [
   { tpl: (a, b) => `<b>${a}</b> ist ein ${b}.`, pairs: [['CAD-Erfahrung', 'Hard Skill'], ['Motivation', 'Soft Skill'], ['Englischkenntnisse', 'Hard Skill'], ['Teamfähigkeit', 'Soft Skill'], ['Zuverlässigkeit', 'Soft Skill'], ['Berufserfahrung', 'Hard Skill']] },
   { tpl: (a, b) => `„${a}“ in der Anzeige heißt meist: <b>${b}</b>`, pairs: [['belastbar', 'hohes Arbeitspensum'], ['flache Hierarchien', 'wenige Aufstiegsposten'], ['idealerweise', 'Kann-Anforderung'], ['leistungsgerechte Vergütung', 'Gehalt ist Verhandlungssache'], ['Reisebereitschaft', 'oft beim Kunden unterwegs']] },
   { tpl: (a, b) => `Bewerbungsmappe: <b>${a}</b> → ${b}`, pairs: [['Anschreiben', 'lose obendrauf'], ['Deckblatt', 'erste Seite in der Mappe'], ['Zeugnisse', 'als Kopie, nach Aktualität und Relevanz'], ['Lebenslauf', 'direkt nach dem Deckblatt']] },
+  { tpl: (a, b) => `<b>${a}</b> gehört zur Auswahlmethode <b>${b}</b>.`, pairs: [['Gruppendiskussion', 'Assessmentcenter'], ['Rollenspiel (Verkaufsgespräch)', 'Assessmentcenter'], ['Zahlenreihen vervollständigen', 'Einstellungstest'], ['Gehaltswunsch und Eintrittstermin eintragen', 'Personalfragebogen'], ['eigene Fragen des Bewerbers', 'Vorstellungsgespräch']] },
+  { tpl: (a, b) => `Die Frage „${a}“ ist im Vorstellungsgespräch <b>${b}</b>.`, pairs: [['Wann können Sie anfangen?', 'zulässig'], ['Welchen Gehaltswunsch haben Sie?', 'zulässig'], ['Sind Sie schwanger?', 'unzulässig'], ['Welcher Religion gehören Sie an?', 'unzulässig'], ['Planen Sie Kinder?', 'unzulässig']] },
   { tpl: (a, b) => `Unterrichts-NWA: <b>${a}</b> erreicht ${b} Punkte.`, pairs: [['Laura Schneider', '405'], ['Markus Hoffmann', '280'], ['Kevin Müller', '90']] },
 ];
 
@@ -232,6 +266,10 @@ const TIPS = [
   'Der Lebenslauf endet mit <b>Ort, aktuellem Datum und persönlicher Unterschrift</b>.',
   'Absolute Objektivität gibt es bei der Scoring-Tabelle nicht: Kriterien, Gewichtung und Punkte setzen <b>Menschen</b> fest.',
   'Laura ist in jedem Kriterium mindestens so gut wie Markus – deshalb kann <b>keine Gewichtung</b> die Reihenfolge der beiden umdrehen.',
+  'Die Einladung zum <b>Vorstellungsgespräch</b> gilt als <b>erste Vorentscheidung</b> – die Unterlagen haben überzeugt.',
+  'Ein <b>Assessmentcenter</b> ist aufwendig – man setzt es vor allem bei der <b>gehobenen Stellenbesetzung</b> (Führungskräfte) ein.',
+  'Nutzen der Scoring-Tabelle: <b>qualitative und subjektive Fakten</b> durch Punkte <b>vergleichbar</b> machen.',
+  'Besondere Unterlagen wie das <b>Führungszeugnis</b> legt man nur bei, wenn die Stellenanzeige sie <b>anfordert</b>.',
   'Laut Mitschrift ist die <b>Reflexion</b> nicht Prüfungsstoff – dafür alles rund um Anzeige, Beschaffung, Bewerbung und Scoring.',
 ];
 
@@ -252,6 +290,8 @@ const ABK = [
   ['Zeitarbeit', 'Personal­leasing', 'Arbeitskräfte von einer anderen Firma „ausleihen“ – extern, kurzfristig.'],
   ['Initiativ­bewerbung', 'ohne Stellenanzeige', 'Bewerbung aus eigenem Antrieb, obwohl keine Stelle ausgeschrieben ist.'],
   ['„weißer Fleck“', 'Lücke im Lebenslauf', 'Suggeriert, dass man etwas zu verbergen hat – schlüssig erklären!'],
+  ['AC', 'Assessment­center', 'Interviews, Gruppendiskussion, Rollenspiel, Präsentation – vor allem für Führungskräfte.'],
+  ['Personal­fragebogen', 'einheitliches Formular des Betriebs', 'Personalien, persönliche Verhältnisse, Gehaltswunsch – falsche Angaben → Anfechtung möglich.'],
   ['Kennziffer', 'Referenz­nummer der Stelle', 'Damit die Personalabteilung die Bewerbung richtig zuordnet.'],
 ];
 
@@ -340,6 +380,17 @@ const FADEN = [
     ],
   },
   {
+    id: 'auswahl', e: '🧩', t: 'Gespräch, Test & Co.', sub: 'Vorstellungsgespräch · Fragebogen · Einstellungstest · Assessmentcenter',
+    slides: () => [
+      `${Art.svg('auswahl')}<p>Die Scoring-Tabelle wertet die <b>Bewerbungsunterlagen</b> aus. Wer überzeugt, wird eingeladen – die Einladung zum <b>Vorstellungsgespräch</b> gilt als <b>erste Vorentscheidung</b>.</p><p>Das Gespräch <b>vollendet das Gesamtbild</b> (Kontaktfähigkeit, Selbstbewusstsein, Aussehen, Körpersprache) – und der Bewerber kann <b>eigene Fragen</b> stellen. Gefragt wird <b>AGG-konform</b>.</p>`,
+      `${Art.svg('ac')}<p>Weitere Methoden: der <b>Personalfragebogen</b> (einheitliches Formular – falsche Angaben auf zulässige Fragen können zur Anfechtung des Vertrags führen), <b>Einstellungstests</b> (z. B. Zahlenreihen, Persönlichkeitstests) und das <b>Assessmentcenter</b> für Führungskräfte: Interviews, Gruppendiskussionen, Rollenspiele, Präsentationen – auch unter Stress.</p>`,
+    ],
+    qs: [
+      { q: 'Wofür setzt man ein Assessmentcenter vor allem ein?', o: ['für Führungskräfte', 'für Aushilfen in den Ferien', 'für alle Auszubildenden eines Jahrgangs', 'nur für interne Versetzungen'], c: 0 },
+      { q: 'Welche Frage ist im Vorstellungsgespräch unzulässig?', o: ['Planen Sie Kinder?', 'Wann können Sie anfangen?', 'Welche CAD-Programme kennen Sie?', 'Welchen Gehaltswunsch haben Sie?'], c: 0 },
+    ],
+  },
+  {
     id: 'praes', e: '🎤', t: 'Entscheiden & präsentieren', sub: 'Fall CTE: Laura, Markus, Kevin',
     slides: () => [
       `${Art.svg('fall')}<p><b>Fall CTE:</b> Drei Bewerbungen auf eine Technikerstelle in Maschinenbau und Konstruktion.</p><p><b>Laura Schneider</b> – Technikerin mit vier Jahren Konstruktionspraxis, konkret und mit Unternehmensbezug. <b>Markus Hoffmann</b> – Techniker, aber nur Grundkenntnisse in CAD und viele Floskeln. <b>Kevin Müller</b> – Kaufmann für Büromanagement ohne technische Ausbildung.</p>`,
@@ -358,7 +409,7 @@ const NOTES = [
     id: 'ueber', title: 'Überblick: Begriffe & roter Faden', art: 'ueber', html: () => `
     <p class="lead">Erst das große Ganze – dann die Details.</p>
     <figure>${Art.svg('ueber')}</figure>
-    <ol><li><b>Personalbedarf</b> erkennen (Rente, Wachstum, neues Geschäftsfeld)</li><li><b>Personalbeschaffung</b>: intern oder extern – z. B. mit einer <b>Stellenanzeige</b></li><li>Bewerbungen gehen ein: <b>Bewerbungsmappe</b> mit Anschreiben, Deckblatt, Lebenslauf, Zeugnissen</li><li><b>Vorauswahl</b>: Unterlagen prüfen, zwischen den Zeilen lesen, Ungeeignete aussortieren</li><li><b>Endauswahl</b> mit der <b>Scoring-Tabelle</b> (Nutzwertanalyse)</li><li>Vorstellungsgespräch → Entscheidung → Präsentation der Empfehlung</li></ol>
+    <ol><li><b>Personalbedarf</b> erkennen (Rente, Wachstum, neues Geschäftsfeld)</li><li><b>Personalbeschaffung</b>: intern oder extern – z. B. mit einer <b>Stellenanzeige</b></li><li>Bewerbungen gehen ein: <b>Bewerbungsmappe</b> mit Anschreiben, Deckblatt, Lebenslauf, Zeugnissen</li><li><b>Vorauswahl</b>: Unterlagen prüfen, zwischen den Zeilen lesen, Ungeeignete aussortieren</li><li><b>Endauswahl</b> mit der <b>Scoring-Tabelle</b> (Nutzwertanalyse)</li><li><b>Vorstellungsgespräch</b> – evtl. Fragebogen, Einstellungstest, Assessmentcenter → Entscheidung → Präsentation der Empfehlung</li></ol>
     <h3>Begriffe</h3>
     <table class="tbl"><tr><th>Begriff</th><th>Bedeutung</th></tr>
     <tr><td><b>Personalbedarf</b></td><td>wie viele (und welche) Arbeitskräfte zusätzlich gebraucht werden</td></tr>
@@ -372,7 +423,7 @@ const NOTES = [
     <tr><td><b>Scoring-Tabelle</b></td><td>= [[Nutzwertanalyse]]: Kriterien gewichten, Punkte vergeben, Summe vergleichen</td></tr>
     <tr><td><b>Initiativbewerbung</b></td><td>Bewerbung [[ohne ausgeschriebene Stelle]]</td></tr></table>
     <h3>Prüfungsstoff laut Mitschrift</h3>
-    <ul><li>Scoring-Tabelle (Nutzwertanalyse)</li><li>Stellenanzeige komplett</li><li>„Zwischen den Zeilen lesen“</li><li>Personalbeschaffung intern / extern</li><li>Präsentation Bewerber</li></ul>
+    <ul><li>Scoring-Tabelle (Nutzwertanalyse)</li><li>Bewerberauswahl: die Methoden (Präsentation)</li><li>Stellenanzeige komplett</li><li>„Zwischen den Zeilen lesen“</li><li>Personalbeschaffung intern / extern</li><li>Präsentation Bewerber</li></ul>
     ${nl('Laut Mitschrift <b>nicht</b> Prüfungsstoff: die <b>Reflexion</b>.')}`,
   },
   {
@@ -496,9 +547,56 @@ const NOTES = [
     ${ex('Üben: <b>🩺 Lebenslauf-Doktor</b> im Reiter Spiele – finde die Fehler in einem Lebenslauf.')}`,
   },
   {
+    id: 'auswahl', title: 'Bewerberauswahl: die Methoden', art: 'auswahl', html: () => `
+    <p class="lead">Präsentation „Bewerber auswählen und einstellen“</p>
+    <figure>${Art.svg('auswahl')}</figure>
+    <h3>Bewerberauswahl – Methoden</h3>
+    ${ms('<ul><li>[[Auswertung der Bewerbungsunterlagen]] ([[Scoring-Tabelle]])</li><li>[[Vorstellungs- und Auswahlgespräch]]</li><li>[[Fragebogen]]</li><li>[[Einstellungstests]] ([[Persönlichkeitstests]])</li><li>[[Assessmentcenter]] ([[Führungskräfte]])</li></ul>')}
+    <h3>Auswertung der Bewerbungsunterlagen</h3>
+    <table class="tbl"><tr><th>Vollständige Bewerbung</th><th>Besondere Unterlagen</th></tr>
+    <tr><td>[[Bewerbungsschreiben]]<br>[[Lebenslauf]]<br>[[Lichtbild]]<br>[[Zeugniskopien]] (logische Reihenfolge)</td><td><small>wenn in der Stellenanzeige [[angefordert]]:</small><br>Zertifikate über Schulungen oder Kurse<br>Praktikumsbescheinigungen<br>[[polizeiliches Führungszeugnis]]</td></tr></table>
+    ${ms('<p><b>Nutzen der Scoring-Tabelle:</b> Methode zur [[Entscheidungsfindung]] durch [[Punktebewertung]] von [[qualitativen]] und [[subjektiven]] Fakten, um diese [[vergleichbar]] zu machen.</p><p><b>Mögliche Auswahlkriterien – Techniker im Maschinenbau:</b> [[räumliches Vorstellungsvermögen]] · gute [[Englischkenntnisse]] · [[Reisebereitschaft]] · [[CAD-Kenntnisse]] · …</p>')}
+    ${ex('Bewertet wird mit Punkten von 1 bis 5 – je besser, desto mehr Punkte (max. 5). Mehr dazu im Spickzettel <b>Nutzwertanalyse</b>.')}
+    <h3>Vorstellungsgespräch</h3>
+    <figure>${Art.svg('gespraech')}</figure>
+    ${ms('<ul><li>Die Einladung gilt als [[erste Vorentscheidung]].</li><li>Es erfüllt zwei Aufgaben:<ul><li>[[Vollendung des Gesamtbildes]] über den Bewerber – z. B. Informationen über [[persönliche Eigenschaften]] (Kontaktfähigkeit, Selbstbewusstsein, Energie …) oder [[äußere Eigenschaften]] (Aussehen und Benehmen, Körpersprache …)</li><li>Der Bewerber hat die Möglichkeit, [[Fragen zu stellen]].</li></ul></li><li>Beachtung des [[Allgemeinen Gleichbehandlungsgesetzes]] (AGG) bei der Fragestellung.</li></ul>')}
+    <h3>Fragebogen (Personalfragebogen)</h3>
+    <p>Ein einheitliches Formular des Betriebs – im Beispiel der Präsentation mit diesen Teilen:</p>
+    <table class="tbl"><tr><td><b>Personalien</b></td><td>Name, Geburtsdatum, Anschrift, Telefon, Familienstand …</td></tr>
+    <tr><td><b>Persönliche Verhältnisse</b></td><td>Schwerbehinderung, Krankheiten, die die Arbeitsfähigkeit für <i>dieses</i> Arbeitsverhältnis einschränken, Bereitschaft zur ärztlichen Eignungsuntersuchung</td></tr>
+    <tr><td><b>Berufliche Beschäftigung</b></td><td>frühere Beschäftigungen · schon einmal im Unternehmen beschäftigt? · in ungekündigter Stellung?</td></tr>
+    <tr><td><b>Sonstiges</b></td><td>Gehaltswunsch · Vorstrafen · Lohnpfändungen · frühester Eintrittstermin</td></tr></table>
+    ${ms('<p>Am Ende versichert der Bewerber, alles [[vollständig und wahrheitsgemäß]] angegeben zu haben. [[Unrichtige Angaben]] können zur [[Anfechtung des Arbeitsvertrages]] führen; im Falle einer Einstellung kommt der Fragebogen in die [[Personalakte]].</p>')}
+    ${ex('Die Anmerkungen im Beispiel-Fragebogen zeigen: Nicht jede Frage ist erlaubt. Die Frage nach einer Schwerbehinderung ist <b>strittig (wohl unzulässig)</b>, Fragen nach Vorstrafen oder Ermittlungsverfahren sind nur eingeschränkt zulässig.')}
+    <h3>Darf man das fragen?</h3>
+    <table class="tbl"><tr><th>✅ zulässig</th><th>🚫 unzulässig</th></tr>
+    <tr><td>Ausbildung, Kenntnisse, Berufserfahrung · frühester Eintrittstermin · ungekündigte Stellung · Gehaltswunsch · Krankheiten, die <i>diese</i> Arbeit einschränken · Vorstrafen, <i>wenn</i> sie für die Stelle wichtig sind</td><td>[[Schwangerschaft]] und Familienplanung · [[Religion]] (außer z. B. bei der Kirche) · [[Partei]] und [[Gewerkschaft]] · Herkunft · allgemeine Krankheitsgeschichte · Vermögen (außer bei Stellen mit Geld und Vertrauen)</td></tr></table>
+    ${ex('Faustregel: Gefragt werden darf, was für die <b>Stelle</b> wichtig ist. Auf eine <b>unzulässige</b> Frage darf der Bewerber sogar falsch antworten („Recht zur Lüge“) – ohne dass der Vertrag deshalb angefochten werden kann. Üben: <b>🗣️ Darf man das fragen?</b> im Reiter Spiele.')}
+    <h3>Einstellungstests</h3>
+    <p>Prüfen z. B. [[logisches Denken]] und Konzentration – meist unter [[Zeitdruck]]; dazu kommen [[Persönlichkeitstests]]. Aus dem Beispiel der Präsentation:</p>
+    <table class="tbl"><tr><th>Zahlenreihe</th><th>nächste Zahl</th><th>Regel</th></tr>
+    <tr><td>243 · 81 · 27 · 9 · 3</td><td>[[1]]</td><td>: 3</td></tr>
+    <tr><td>8 · 13 · 20 · 29 · 40</td><td>[[53]]</td><td>+5, +7, +9, +11, +13</td></tr>
+    <tr><td>20 · 18 · 36 · 33 · 99</td><td>[[95]]</td><td>−2, ·2, −3, ·3, −4</td></tr>
+    <tr><td>55 · 11 · 110 · 33 · 220</td><td>[[99]]</td><td>zwei Reihen: ·2 und&nbsp;·3</td></tr></table>
+    <p>Außerdem: „Was passt nicht in die Reihe?“ – mit Buchstaben oder Figuren.</p>
+    ${ex('Selbst ausprobieren: <b>🔢 Einstellungstest</b> im Reiter Spiele – mit allen Zahlenreihen aus der Präsentation.')}
+    <h3>Assessmentcenter</h3>
+    <figure>${Art.svg('ac')}</figure>
+    ${ms('<p><b>Einsatzbereich:</b> [[gehobene Stellenbesetzung]] ([[Führungskraft]])</p><p><b>Inhalte:</b> [[strukturierte Interviews]] · [[Gruppendiskussionen]] · [[Rollenspiele]] (Verkaufsgespräche) · [[Präsentationsaufgaben]]</p><p><b>Ziele des Arbeitgebers:</b> [[Stärken/Schwächen/Charaktereigenschaften]] erkennen · Testen des Bewerberverhaltens bei [[Stresssituationen]]</p>')}
+    <h3>Methoden im Vergleich</h3>
+    <table class="tbl"><tr><th>Methode</th><th>zeigt vor allem</th><th>Aufwand</th></tr>
+    <tr><td>Unterlagen + Scoring-Tabelle</td><td>Hard Skills, Werdegang</td><td>gering</td></tr>
+    <tr><td>Vorstellungsgespräch</td><td>Auftreten, Soft Skills, Gesamtbild</td><td>mittel</td></tr>
+    <tr><td>Fragebogen</td><td>einheitliche Angaben zur Person</td><td>gering</td></tr>
+    <tr><td>Einstellungstest</td><td>logisches Denken, Persönlichkeit</td><td>mittel</td></tr>
+    <tr><td>Assessmentcenter</td><td>Verhalten in der Gruppe und unter Stress</td><td>hoch</td></tr></table>`,
+  },
+  {
     id: 'nwa', title: 'Nutzwertanalyse (Scoring-Tabelle)', art: 'nwa', html: () => `
     <p class="lead">Nutzwertanalyse – Bewerberauswahl</p>
     <figure>${Art.svg('nwa')}</figure>
+    ${ms('<p><b>Nutzen der Scoring-Tabelle</b> (Präsentation): Methode zur [[Entscheidungsfindung]] durch [[Punktebewertung]] von [[qualitativen]] und [[subjektiven]] Fakten, um diese [[vergleichbar]] zu machen.</p>')}
     <h3>So geht’s</h3>
     <ol><li><b>Auswahlkriterien</b> festlegen – aus dem Anforderungsprofil: [[Hard Skills]] und [[Soft Skills]]</li><li><b>Gewichtung</b> in % – zusammen genau [[100 %]]</li><li><b>Bewertungspunkte</b> je Bewerber: [[1 bis 5]] – je besser, desto mehr Punkte (max. 5)</li><li><b>Ergebnis</b> = [[Gewichtung · Bewertung]]</li><li><b>Summe</b> je Bewerber (Gesamtnutzwert) – die [[höchste Summe]] gewinnt</li></ol>
     <div class="formula">Ergebnis = Gewichtung (%) · Bewertungspunkte &nbsp;·&nbsp; Höchstwert = 100 · 5 = 500</div>
@@ -530,4 +628,4 @@ const NOTES = [
   },
 ];
 
-const TOPIC_NOTE = { ueber: 'ueber', besch: 'besch', anz: 'anz', zeilen: 'zeilen', mappe: 'mappe', fehler: 'fehler', lebenslauf: 'lebenslauf', nwa: 'nwa', fall: 'fall' };
+const TOPIC_NOTE = { ueber: 'ueber', besch: 'besch', anz: 'anz', zeilen: 'zeilen', mappe: 'mappe', fehler: 'fehler', lebenslauf: 'lebenslauf', auswahl: 'auswahl', nwa: 'nwa', fall: 'fall' };

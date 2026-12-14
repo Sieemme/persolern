@@ -1087,6 +1087,25 @@ body::before { background-image: linear-gradient(90deg, transparent 27px, var(--
 .autext[open] summary::before { content: "▾ "; }
 .autext p { margin: 8px 0; line-height: 1.5; font-size: .94rem; }
 
+/* ═════════ Einstellungstest ═════════ */
+.zr { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 16px 0 4px; }
+.zn { min-width: 44px; padding: 10px 8px; border-radius: 12px; background: var(--card2); border: 1px solid var(--line); font-weight: 800; font-size: 1.12rem; text-align: center; font-variant-numeric: tabular-nums; }
+.zn.q { min-width: 64px; background: var(--warn-bg); border: 2px solid var(--warn); color: var(--warn); }
+.zn.q.ok { background: var(--good-bg); border-color: var(--good); color: var(--good); }
+.zn.q.no { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.zn.q s { color: var(--muted); font-weight: 600; margin-right: 4px; }
+.keypad.locked button { opacity: .45; pointer-events: none; }
+.lbx { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 16px; }
+.lbox { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 2px 8px; border-radius: 12px; background: var(--card2); border: 1.5px solid var(--line); transition: border-color .15s, background .15s; }
+.lbox .lg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 6px; font-weight: 800; font-size: 1.02rem; }
+.lbox .lg i { font-style: normal; width: 1.1em; text-align: center; }
+.lbox small { color: var(--muted); font-weight: 700; }
+.lbox.ok { border-color: var(--good); background: var(--good-bg); }
+.lbox.no { border-color: var(--bad); background: var(--bad-bg); animation: shake .35s; }
+.lbox.dim { opacity: .5; }
+.lbx.locked .lbox { pointer-events: none; }
+@media (max-width: 380px) { .zn { min-width: 38px; padding: 9px 6px; font-size: 1.02rem; } }
+
 </style>
 </head>
 <body>
@@ -1288,6 +1307,54 @@ const Art = (() => {
     return svg(236, 146, s);
   };
 
+  // ── Bewerberauswahl: Trichter von vielen Bewerbern bis zur Zusage ──
+  D.auswahl = () => {
+    const L = [['📁', 'Unterlagen · Scoring-Tabelle', 'c4'], ['🗣️', 'Vorstellungsgespräch', 'c3'], ['📝', 'Fragebogen · Test', 'c6'], ['👔', 'Assessmentcenter', 'c5']];
+    let s = '';
+    [40, 70, 100, 130, 160, 190, 220].forEach((x, i) => { s += person(x, 8 + (i % 2) * 4, 'c2', .55); });
+    L.forEach(([e, l, c], i) => {
+      const y = 30 + i * 26, w = 236 - i * 40, x = 130 - w / 2;
+      s += `<g class="${c}"><rect class="soft" x="${x}" y="${y}" width="${w}" height="22" rx="7"/></g>` + T(130, y + 15, `${e} ${l}`, 'tb t9');
+    });
+    s += arrow(130, 133, 130, 145) + person(130, 152, 'c1', .6) + T(144, 166, 'Zusage', 'tb t9', 'start');
+    return svg(260, 172, s);
+  };
+
+  // ── Vorstellungsgespräch: Personaler und Bewerber am Tisch ──
+  D.gespraech = () => {
+    let s = person(64, 62, 'c4') + person(176, 62, 'c3') + '<path class="ln2" d="M36,86H204"/>';
+    s += box(18, 8, 96, 32, 'bx', 12) + '<path class="bx" d="M52,39L58,50L66,39Z"/>' + T(66, 28, 'Erzählen Sie …', 't9');
+    s += box(128, 8, 96, 32, 'bxh', 12) + '<path class="bxh" d="M170,39L176,50L184,39Z"/>' + T(176, 28, 'Meine Frage: …', 'tb t9');
+    s += T(64, 104, 'Personaler', 't9 tm') + T(176, 104, 'Bewerber', 't9 tm');
+    return svg(240, 112, s);
+  };
+
+  // ── Assessmentcenter: Gruppe am Tisch, Präsentation am Flipchart ──
+  D.ac = () => {
+    let s = '<ellipse class="bx2" cx="92" cy="80" rx="66" ry="14"/>';
+    [[42, 56, 'c4'], [74, 48, 'c3'], [110, 48, 'c6'], [142, 56, 'c5']].forEach(([x, y, c]) => { s += person(x, y, c, .8); });
+    s += box(178, 22, 58, 46, 'bx', 4) + '<path class="ln" d="M186,58L198,46L210,52L228,32"/><path class="ln1" d="M192,68L186,90M222,68L228,90"/>';
+    s += person(166, 70, 'c1', .7);
+    s += T(207, 16, 'Präsentation', 't9 tm') + T(92, 112, 'Gruppendiskussion · Rollenspiel', 't9 tm');
+    return svg(244, 120, s);
+  };
+
+  // ── Darf man das fragen? ──
+  D.fragen = () => {
+    let s = box(12, 10, 124, 56, 'bx', 14) + '<path class="bx" d="M40,64L32,82L58,64Z"/>' + '<path d="M41,63H57" style="stroke:var(--card);stroke-width:2.4"/>' + T(74, 43, 'Sind Sie …?', 'tb t13');
+    s += `<g class="c5"><circle class="solid" cx="164" cy="30" r="15"/></g><path class="icw" d="M157,30l5,5 9,-10"/>`;
+    s += `<g class="c1"><circle class="solid" cx="164" cy="74" r="15"/></g><path class="icw" d="M158,68l12,12M170,68l-12,12"/>`;
+    return svg(192, 96, s);
+  };
+
+  // ── Einstellungstest: Zahlenreihe und Stoppuhr ──
+  D.etest = () => {
+    let s = T(100, 18, 'Zahlenreihe', 't9 tm');
+    ['2', '4', '8', '16', '?'].forEach((v, i) => { const x = 8 + i * 38, q = v === '?'; s += box(x, 28, 32, 32, q ? 'bxh' : 'bx', 7) + T(x + 16, 49, v, `tb t13${q ? ' qt' : ''}`); });
+    s += '<circle class="ring" cx="100" cy="84" r="12"/><path class="ln2" d="M100,84V77M100,84l5,3M96,69h8"/>';
+    return svg(200, 104, s);
+  };
+
   // ── Spiele ──
   D.kreuz = () => {
     const W = [['STELLE', 1], ['ZEUGNIS', 1], ['MAPPE', 1], ['FIRMA', 3]], cs = 20, x0 = 70;
@@ -1327,6 +1394,8 @@ const Art = (() => {
 /* Lerninhalte – PersoLern · Personal & Bewerbung (Betriebswirtschaft, Bereich Leistungserstellung)
    Quellen: Nutzwertanalyse „Bewerberauswahl“ (Unterrichtsblatt mit Lösung), Infoblatt „Die Bewerbungsmappe“
    (äußere Form, Fehler & Tipps, Deckblatt, Foto, Lebenslauf), drei Anschreiben an die CTE Entwicklungen GmbH
+   die Präsentation „Bewerber auswählen und einstellen“ (Bewerberauswahl Maschinenbau: Auswahlmethoden, vollständige
+   Bewerbung, Nutzen der Scoring-Tabelle, Vorstellungsgespräch, Fragebogen, Einstellungstests, Assessmentcenter)
    und die Mitschrift „Scoring-Tabelle“ mit dem Prüfungsstoff:
      Stellenanzeige komplett · „zwischen den Zeilen lesen“ · Personalbeschaffung intern/extern · Präsentation Bewerber · (Reflexion nicht)
    Zu Stellenanzeige und Personalbeschaffung gibt es kein Blatt → Inhalte nach dem üblichen BWL-Schulstoff.
@@ -1346,6 +1415,7 @@ const TOPICS = [
   { id: 'mappe', name: 'Die Bewerbungsmappe', art: 'mappe', stoff: 1, desc: 'Äußere Form · Anschreiben lose obendrauf · Deckblatt · Foto · Kopien statt Originale' },
   { id: 'fehler', name: 'Fehler & Tipps im Anschreiben', art: 'fehler', stoff: 1, desc: 'Die typischen Fehler vom Infoblatt – und wie man es besser macht' },
   { id: 'lebenslauf', name: 'Der Lebenslauf', art: 'lebenslauf', stoff: 1, desc: 'tabellarisch, wahrheitsgetreu, lückenlos · Inhalte · Ort, Datum, Unterschrift' },
+  { id: 'auswahl', name: 'Bewerberauswahl: die Methoden', art: 'auswahl', stoff: 1, desc: 'Unterlagen auswerten · Vorstellungsgespräch · Fragebogen · Einstellungstests · Assessmentcenter' },
   { id: 'nwa', name: 'Nutzwertanalyse (Scoring-Tabelle)', art: 'nwa', stoff: 1, desc: 'Kriterien, Gewichtung, Punkte 1–5 · Ergebnis = Gewichtung · Bewertung · Grenzen' },
   { id: 'fall', name: 'Fall CTE: drei Bewerber im Vergleich', art: 'fall', stoff: 1, desc: 'Laura Schneider, Markus Hoffmann, Kevin Müller – analysieren, bewerten, präsentieren' },
 ];
@@ -1353,6 +1423,7 @@ const TOPICS = [
 // Prüfungsstoff laut Mitschrift (Startseite)
 const STOFF = [
   { id: 'scoring', e: '⚖️', t: 'Scoring-Tabelle', sub: 'Nutzwertanalyse rechnen und beurteilen', topics: ['nwa'] },
+  { id: 'auswahl', e: '🧩', t: 'Bewerberauswahl: die Methoden', sub: 'Präsentation: Gespräch, Fragebogen, Tests, Assessmentcenter', topics: ['auswahl'] },
   { id: 'anz', e: '📰', t: 'Stellenanzeige komplett', sub: '5 Bausteine, Muss/Kann, AGG', topics: ['anz'] },
   { id: 'zeilen', e: '🔍', t: 'Zwischen den Zeilen lesen', sub: 'Anzeigen und Anschreiben entschlüsseln', topics: ['zeilen'] },
   { id: 'besch', e: '🏢', t: 'Personalbeschaffung intern / extern', sub: 'Wege, Vor- und Nachteile', topics: ['besch'] },
@@ -1361,7 +1432,7 @@ const STOFF = [
 
 const CARDS = [
   // ───────────── Überblick: Begriffe & roter Faden ─────────────
-  { id: 'u1', topic: 'ueber', t: 'flash', q: 'Der rote Faden: Wie läuft eine Stellenbesetzung im Großen und Ganzen ab?', a: '[[Personalbedarf]] erkennen → [[Personalbeschaffung]] (intern oder extern, z. B. mit einer [[Stellenanzeige]]) → Bewerbungen kommen an ([[Bewerbungsmappe]]: Anschreiben, Lebenslauf, Zeugnisse) → [[Vorauswahl]]: Unterlagen prüfen, [[zwischen den Zeilen lesen]] → [[Endauswahl]] mit der [[Scoring-Tabelle]] (Nutzwertanalyse) → Vorstellungsgespräch → Entscheidung.', art: 'ueber' },
+  { id: 'u1', topic: 'ueber', t: 'flash', q: 'Der rote Faden: Wie läuft eine Stellenbesetzung im Großen und Ganzen ab?', a: '[[Personalbedarf]] erkennen → [[Personalbeschaffung]] (intern oder extern, z. B. mit einer [[Stellenanzeige]]) → Bewerbungen kommen an ([[Bewerbungsmappe]]: Anschreiben, Lebenslauf, Zeugnisse) → [[Vorauswahl]]: Unterlagen prüfen, [[zwischen den Zeilen lesen]] → [[Endauswahl]] mit der [[Scoring-Tabelle]] (Nutzwertanalyse) → [[Vorstellungsgespräch]] (evtl. Fragebogen, Einstellungstest, Assessmentcenter) → Entscheidung.', art: 'ueber' },
   { id: 'u2', topic: 'ueber', t: 'type', q: 'Wie heißt der Vorgang, bei dem ein Unternehmen benötigte Mitarbeiter <b>von innen oder von außen</b> gewinnt?', ans: [['Personalbeschaffung']] },
   { id: 'u3', topic: 'ueber', t: 'type', q: 'Wie heißt die Liste aller Anforderungen, die ein Bewerber für eine Stelle mitbringen soll – Ausbildung, Kenntnisse, persönliche Eigenschaften?', ans: [['Anforderungsprofil']] },
   { id: 'u4', topic: 'ueber', t: 'type', q: 'Das Gegenstück zum Anforderungsprofil beschreibt die <b>Stelle selbst</b>: Aufgaben, Verantwortung, Einordnung im Betrieb. Wie heißt sie?', ans: [['Stellenbeschreibung']] },
@@ -1493,6 +1564,30 @@ const CARDS = [
   { id: 'l12', topic: 'lebenslauf', t: 'tf', q: 'Der Lebenslauf wird auf dem gleichen Papier gedruckt wie das Bewerbungsschreiben.', c: true },
   { id: 'l13', topic: 'lebenslauf', t: 'mc', q: 'Was soll das <b>Bewerbungsfoto</b> laut Lebenslauf-Blatt vermitteln?', o: ['einen optischen Eindruck – gepflegte, anlassbezogene Kleidung und Freundlichkeit', 'möglichst viel Persönlichkeit – deshalb am besten ein lockeres Freizeit- oder Urlaubsfoto', 'einen neutralen Ausweis-Eindruck ohne Lächeln', 'gar nichts – es ist reine Formsache'], c: 0 },
 
+  // ───────────── Bewerberauswahl: die Methoden (Präsentation „Bewerber auswählen und einstellen“) ─────────────
+  { id: 'w1', topic: 'auswahl', t: 'say', q: 'Mit welchen <b>Methoden</b> wählt man Bewerber aus? (Präsentation)', a: '[[Auswertung der Bewerbungsunterlagen|Bewerbungsunterlagen auswerten]] (Scoring-Tabelle) · [[Vorstellungs- und Auswahlgespräch|Vorstellungsgespräch]] · [[Fragebogen]] · [[Einstellungstests]] (Persönlichkeitstests) · [[Assessmentcenter]] (Führungskräfte)', art: 'auswahl' },
+  { id: 'w2', topic: 'auswahl', t: 'match', q: 'Welche Auswahlmethode ist das?', pairs: [['Vorstellungsgespräch', 'Gesamtbild vervollständigen – der Bewerber kann selbst Fragen stellen'], ['Personalfragebogen', 'einheitliches Formular: Personalien, persönliche Verhältnisse, Sonstiges'], ['Einstellungstest', 'Zahlenreihen, „Was passt nicht in die Reihe?“, Persönlichkeitstest'], ['Assessmentcenter', 'Gruppendiskussion, Rollenspiel, Präsentation – für Führungskräfte']] },
+  { id: 'w3', topic: 'auswahl', t: 'cat', q: 'Gehört das <b>immer</b> zur vollständigen Bewerbung – oder nur, wenn es in der Stellenanzeige <b>angefordert</b> wird?', cats: ['immer', 'nur wenn angefordert'], items: [['Bewerbungsschreiben', 0], ['Lebenslauf', 0], ['Lichtbild', 0], ['Zeugniskopien', 0], ['Zertifikate über Schulungen oder Kurse', 1], ['Praktikumsbescheinigungen', 1], ['polizeiliches Führungszeugnis', 1]], x: 'Präsentation: <b>Besondere Unterlagen</b> – wenn in der Stellenanzeige angefordert. Die Zeugniskopien kommen in eine logische Reihenfolge.' },
+  { id: 'w4', topic: 'auswahl', t: 'mc', q: 'Wann legt man ein <b>polizeiliches Führungszeugnis</b> bei?', o: ['wenn es in der Stellenanzeige angefordert wird', 'immer – es gehört zu jeder vollständigen Bewerbung', 'nie – das darf ein Arbeitgeber nicht verlangen', 'nur bei einer internen Bewerbung'], c: 0, x: 'Es zählt zu den <b>besonderen Unterlagen</b> – wie Zertifikate und Praktikumsbescheinigungen: nur, wenn die Anzeige sie verlangt.' },
+  { id: 'w5', topic: 'auswahl', t: 'say', q: '<b>Vorstellungsgespräch</b>: Was bedeutet die Einladung – und welche zwei Aufgaben erfüllt das Gespräch? (Präsentation)', a: 'Die Einladung gilt als [[erste Vorentscheidung]]. Das Gespräch erfüllt zwei Aufgaben: die [[Vollendung des Gesamtbildes]] über den Bewerber – und der Bewerber hat die Möglichkeit, [[Fragen zu stellen|Fragen stellen]]. Bei der Fragestellung ist das [[AGG]] zu beachten.', art: 'gespraech' },
+  { id: 'w6', topic: 'auswahl', t: 'cat', q: 'Was zeigt sich im Vorstellungsgespräch? Persönliche oder äußere Eigenschaft? (Präsentation)', cats: ['persönliche Eigenschaft', 'äußere Eigenschaft'], items: [['Kontaktfähigkeit', 0], ['Selbstbewusstsein', 0], ['Energie', 0], ['Aussehen', 1], ['Benehmen', 1], ['Körpersprache', 1]] },
+  { id: 'w7', topic: 'auswahl', t: 'mc', q: 'Was heißt: „Die <b>Einladung</b> zum Vorstellungsgespräch gilt als <b>erste Vorentscheidung</b>“?', o: ['Man ist nach den Unterlagen in der engeren Wahl', 'Wer eingeladen wird, hat die Stelle praktisch sicher', 'Die Einladung ist bereits ein Vorvertrag mit dem Betrieb', 'Im Gespräch wird nur noch über das Gehalt verhandelt'], c: 0 },
+  { id: 'w8', topic: 'auswahl', t: 'mc', q: 'Die CTE will wissen, wie <b>kontaktfähig</b> und <b>selbstbewusst</b> Laura und Markus auftreten. Welche Methode verrät das am ehesten?', o: ['das Vorstellungsgespräch', 'die Zeugniskopien', 'das polizeiliche Führungszeugnis', 'die Scoring-Tabelle aus den Unterlagen'], c: 0, x: 'Das Gespräch vervollständigt das <b>Gesamtbild</b> – persönliche Eigenschaften wie Kontaktfähigkeit, Selbstbewusstsein oder Körpersprache zeigen sich erst dort.' },
+  { id: 'w9', topic: 'auswahl', t: 'tf', q: 'Im Vorstellungsgespräch darf der Arbeitgeber alles fragen, was ihn über den Bewerber interessiert.', c: false, x: 'Bei der Fragestellung ist das <b>AGG</b> zu beachten (Präsentation) – Fragen z. B. nach Schwangerschaft, Religion oder Familienplanung sind tabu.' },
+  { id: 'w10', topic: 'auswahl', t: 'mc', q: 'Was ist ein <b>Personalfragebogen</b>?', o: ['ein Formular des Betriebs, das jeder Bewerber gleich ausfüllt', 'ein Test für logisches Denken mit Zahlenreihen', 'die Liste der Fragen, die der Bewerber im Gespräch stellt', 'ein Bogen, auf dem Kollegen den Bewerber nach dem Probetag bewerten'], c: 0, x: 'Im Beispiel der Präsentation: Personalien, persönliche Verhältnisse, berufliche Beschäftigung, Sonstiges (Gehaltswunsch, Eintrittstermin …) – am Ende Datum und Unterschrift.' },
+  { id: 'w11', topic: 'auswahl', t: 'tf', q: 'Wer im Personalfragebogen eine <b>zulässige</b> Frage falsch beantwortet, riskiert, dass der Arbeitsvertrag angefochten wird.', c: true, x: 'So steht es am Ende des Fragebogens: Unrichtige Angaben können zur <b>Anfechtung des Arbeitsvertrages</b> führen. Bei einer Einstellung kommt der Fragebogen in die <b>Personalakte</b>.' },
+  { id: 'w12', topic: 'auswahl', t: 'cat', q: 'Fragebogen oder Vorstellungsgespräch in einem Industriebetrieb: Darf der Arbeitgeber das fragen?', cats: ['zulässig', 'unzulässig'], items: [['Wann können Sie die Arbeit aufnehmen?', 0], ['Sind Sie in ungekündigter Stellung?', 0], ['Welchen Gehaltswunsch haben Sie?', 0], ['Waren Sie schon einmal bei uns beschäftigt?', 0], ['Sind Sie schwanger?', 1], ['Welcher Religion gehören Sie an?', 1], ['Planen Sie in nächster Zeit Kinder?', 1], ['Sind Sie Mitglied einer Gewerkschaft?', 1]], x: 'Faustregel: Erlaubt ist, was für die <b>Stelle</b> wichtig ist. Was das <b>AGG</b> schützt oder reine Privatsache ist, ist tabu. Üben: <b>🗣️ Darf man das fragen?</b> im Reiter Spiele.' },
+  { id: 'w13', topic: 'auswahl', t: 'mc', q: 'Nach <b>Vorstrafen</b> darf der Arbeitgeber …', o: ['nur fragen, wenn sie für die Stelle wichtig sind', 'immer fragen – Vorstrafen gehen jeden Arbeitgeber etwas an', 'nie fragen – das verbietet das AGG ausnahmslos', 'nur fragen, wenn der Bewerber älter als 25 Jahre ist'], c: 0, x: 'Beispiel: Verkehrsdelikte bei einem Berufskraftfahrer, Diebstahl oder Betrug bei einer Kassiererin. Auch die Anmerkungen im Fragebogen der Präsentation zeigen: Nicht jede Frage nach Vorstrafen ist zulässig.' },
+  { id: 'w14', topic: 'auswahl', t: 'mc', z: 1, q: 'Im Gespräch wird eine Bewerberin gefragt, ob sie <b>schwanger</b> ist. Was darf sie tun?', o: ['die Unwahrheit sagen – ohne Folgen für den Arbeitsvertrag', 'nur wahrheitsgemäß antworten, sonst ist der Vertrag später nichtig', 'nur schweigen – eine falsche Antwort führt zur Anfechtung', 'nur das Gespräch abbrechen und sich beim Betriebsrat beschweren'], c: 0, x: 'Man spricht vom <b>„Recht zur Lüge“</b>: Auf eine unzulässige Frage darf man falsch antworten. Eine Anfechtung droht nur bei falschen Antworten auf <b>zulässige</b> Fragen.' },
+  { id: 'w15', topic: 'auswahl', t: 'mc', q: 'Was prüft ein <b>Einstellungstest</b> wie im Beispiel der Präsentation (Zahlenreihen vervollständigen, „Was passt nicht in die Reihe?“)?', o: ['logisches Denken – meist unter Zeitdruck', 'Fachwissen in der Konstruktion', 'Rechtschreibung und Ausdruck im Anschreiben', 'Auftreten und Körpersprache'], c: 0, x: 'Daneben gibt es <b>Persönlichkeitstests</b> (Präsentation). Selbst ausprobieren: <b>🔢 Einstellungstest</b> im Reiter Spiele.' },
+  { id: 'w16', topic: 'auswahl', t: 'mc', q: 'In der CTE-Tabelle hat <b>logisches Denken</b> 25 % – aus den Unterlagen ist es aber schwer zu erkennen. Welche Methode misst es am ehesten?', o: ['ein Einstellungstest', 'das Lichtbild', 'die Zeugniskopien in logischer Reihenfolge', 'ein polizeiliches Führungszeugnis'], c: 0 },
+  { id: 'w17', topic: 'auswahl', t: 'say', q: '<b>Assessmentcenter</b>: Einsatzbereich, Inhalte und Ziele des Arbeitgebers (Präsentation)', a: 'Einsatzbereich: [[gehobene Stellenbesetzung]] ([[Führungskraft]]). Inhalte: [[strukturierte Interviews]], [[Gruppendiskussionen]], [[Rollenspiele]] (Verkaufsgespräche), [[Präsentationsaufgaben]]. Ziele: [[Stärken]], [[Schwächen]] und [[Charaktereigenschaften]] erkennen, das Verhalten in [[Stresssituationen]] testen.', art: 'ac' },
+  { id: 'w18', topic: 'auswahl', t: 'multi', q: 'Was gehört laut Präsentation zu einem <b>Assessmentcenter</b>?', items: [['strukturierte Interviews', true], ['Gruppendiskussionen', true], ['Rollenspiele (z. B. Verkaufsgespräche)', true], ['Präsentationsaufgaben', true], ['Probearbeit an der Fräsmaschine', false], ['Nachreichen des Führungszeugnisses', false]] },
+  { id: 'w19', topic: 'auswahl', t: 'mc', q: 'Für welche Stelle setzt ein Betrieb am ehesten ein <b>Assessmentcenter</b> ein?', o: ['Teamleitung Konstruktion', 'Aushilfe im Lager für die Sommerferien', 'Ausbildung zum Industriemechaniker', 'Reinigungskraft im Bürogebäude'], c: 0, x: 'Ein Assessmentcenter ist aufwendig und teuer – es lohnt sich für die <b>gehobene Stellenbesetzung</b> (Führungskräfte).' },
+  { id: 'w20', topic: 'auswahl', t: 'type', q: 'Wie heißt das Formular, in dem der Bewerber vorgegebene Fragen zu Personalien, persönlichen Verhältnissen und Gehaltswunsch beantwortet?', ans: [['Personalfragebogen', 'Fragebogen', 'Bewerberfragebogen']] },
+  { id: 'w21', topic: 'auswahl', t: 'type', q: 'Welche Auswahlmethode mit Gruppendiskussionen, Rollenspielen und Präsentationsaufgaben setzt man vor allem bei <b>Führungskräften</b> ein?', ans: [['Assessmentcenter', 'Assessment-Center', 'Assessment Center', 'AC']] },
+  { id: 'w22', topic: 'auswahl', t: 'mc', q: 'Die CTE sucht einen Techniker (keine Führungskraft). Welches Vorgehen ist <b>angemessen</b>?', o: ['Unterlagen per Scoring-Tabelle, dann Gespräche – evtl. ein Test', 'ein zweitägiges Assessmentcenter mit Rollenspielen für alle 80 Bewerber', 'nur nach dem Lichtbild in der Bewerbung entscheiden', 'nur den Personalfragebogen auswerten, ganz ohne Gespräch'], c: 0 },
+
   // ───────────── Nutzwertanalyse (Scoring-Tabelle) ─────────────
   { id: 'n1', topic: 'nwa', t: 'say', q: 'Wie funktioniert die <b>Nutzwertanalyse</b> zur Bewerberauswahl? (kurz)', a: 'Man legt [[Auswahlkriterien]] fest ([[Hard Skills]] und [[Soft Skills]]), [[gewichtet]] sie in Prozent ([[Summe 100]] %), vergibt für jeden Bewerber [[Bewertungspunkte]] von [[1 bis 5]], rechnet [[Gewichtung · Bewertung]] = Ergebnis und bildet die [[Summe]]. Die [[höchste Summe]] zeigt den am besten geeigneten Bewerber.', art: 'nwa' },
   { id: 'n2', topic: 'nwa', t: 'type', q: 'Die Spalte „Ergebnis“ ist das Produkt aus …? (zwei Begriffe)', ans: [['Gewichtung'], ['Bewertung', 'Bewertungspunkte', 'Punkte']] },
@@ -1513,6 +1608,10 @@ const CARDS = [
   { id: 'n17', topic: 'nwa', t: 'mc', q: 'Zwei Bewerber liegen fast gleichauf (395 und 400). Was ist sinnvoll?', o: ['nicht blind übernehmen – Kriterien und Gewichtung prüfen, im Gespräch genauer vergleichen', 'immer den mit 400 nehmen – Zahlen lügen nicht', 'beide ablehnen', 'so lange an der Gewichtung drehen, bis der sympathischere der beiden Bewerber wieder vorne liegt'], c: 0 },
   { id: 'n18', topic: 'nwa', t: 'match', q: 'Die Spalten der Scoring-Tabelle – was steht wo?', pairs: [['Auswahlkriterium', 'z. B. CAD-Erfahrung, Motivation'], ['Gewichtung in %', 'wie wichtig das Kriterium ist'], ['Bewertungspunkte', 'wie gut der Bewerber es erfüllt (1–5)'], ['Ergebnis', 'Gewichtung · Bewertung']] },
   { id: 'n19', topic: 'nwa', t: 'mc', q: 'Ergebnis <b>60</b> bei einer Gewichtung von <b>15 %</b>. Wie viele Punkte hat der Bewerber bekommen?', o: ['4', '45', '75', '9'], c: 0, x: 'Rückwärts: 60 : 15 = 4 Punkte.' },
+  { id: 'n20', topic: 'nwa', t: 'say', q: 'Was ist der <b>Nutzen der Scoring-Tabelle</b>? (Präsentation)', a: 'Methode zur [[Entscheidungsfindung]] durch [[Punktebewertung]] von [[qualitativen]] und [[subjektiven]] Fakten, um diese [[vergleichbar]] zu machen.', art: 'nwa' },
+  { id: 'n21', topic: 'nwa', t: 'cloze', q: 'Die Scoring-Tabelle bewertet ___ und subjektive Fakten mit Punkten, um sie vergleichbar zu machen.', o: ['qualitative', 'quantitative', 'gesetzliche', 'finanzielle'], c: 0, x: 'Qualitativ = Eigenschaften, die man nicht direkt messen kann (Motivation, logisches Denken). Durch die Punkte werden sie vergleichbar.' },
+  { id: 'n22', topic: 'nwa', t: 'type', q: 'Mögliche Auswahlkriterien für einen <b>Techniker im Maschinenbau</b> (Präsentation): gute Englischkenntnisse, Reisebereitschaft, CAD-Kenntnisse – und welche Fähigkeit braucht man, um sich Bauteile dreidimensional vorzustellen?', ans: [['räumliches Vorstellungsvermögen', 'Vorstellungsvermögen', 'Raumvorstellung']] },
+  { id: 'n23', topic: 'nwa', t: 'multi', q: 'Welche <b>möglichen Auswahlkriterien</b> für einen Techniker im Maschinenbau nennt die Präsentation?', items: [['räumliches Vorstellungsvermögen', true], ['gute Englischkenntnisse', true], ['Reisebereitschaft', true], ['CAD-Kenntnisse', true], ['Buchhaltungskenntnisse', false], ['Familienstand', false]], x: 'Der Familienstand ist kein sachliches Kriterium – und mit Blick auf das AGG heikel.' },
 
   // ───────────── Fall CTE: drei Bewerber ─────────────
   { id: 'c1', topic: 'fall', t: 'match', q: 'Wer hat welche Ausbildung?', art: 'fall', pairs: [['Laura Schneider', 'Technische Produktdesignerin + Technikerin Maschinenbau'], ['Markus Hoffmann', 'Industriemechaniker + Techniker Maschinenbau'], ['Kevin Müller', 'Kaufmann für Büromanagement']] },
@@ -1540,6 +1639,8 @@ const FACTS = [
   { tpl: (a, b) => `<b>${a}</b> ist ein ${b}.`, pairs: [['CAD-Erfahrung', 'Hard Skill'], ['Motivation', 'Soft Skill'], ['Englischkenntnisse', 'Hard Skill'], ['Teamfähigkeit', 'Soft Skill'], ['Zuverlässigkeit', 'Soft Skill'], ['Berufserfahrung', 'Hard Skill']] },
   { tpl: (a, b) => `„${a}“ in der Anzeige heißt meist: <b>${b}</b>`, pairs: [['belastbar', 'hohes Arbeitspensum'], ['flache Hierarchien', 'wenige Aufstiegsposten'], ['idealerweise', 'Kann-Anforderung'], ['leistungsgerechte Vergütung', 'Gehalt ist Verhandlungssache'], ['Reisebereitschaft', 'oft beim Kunden unterwegs']] },
   { tpl: (a, b) => `Bewerbungsmappe: <b>${a}</b> → ${b}`, pairs: [['Anschreiben', 'lose obendrauf'], ['Deckblatt', 'erste Seite in der Mappe'], ['Zeugnisse', 'als Kopie, nach Aktualität und Relevanz'], ['Lebenslauf', 'direkt nach dem Deckblatt']] },
+  { tpl: (a, b) => `<b>${a}</b> gehört zur Auswahlmethode <b>${b}</b>.`, pairs: [['Gruppendiskussion', 'Assessmentcenter'], ['Rollenspiel (Verkaufsgespräch)', 'Assessmentcenter'], ['Zahlenreihen vervollständigen', 'Einstellungstest'], ['Gehaltswunsch und Eintrittstermin eintragen', 'Personalfragebogen'], ['eigene Fragen des Bewerbers', 'Vorstellungsgespräch']] },
+  { tpl: (a, b) => `Die Frage „${a}“ ist im Vorstellungsgespräch <b>${b}</b>.`, pairs: [['Wann können Sie anfangen?', 'zulässig'], ['Welchen Gehaltswunsch haben Sie?', 'zulässig'], ['Sind Sie schwanger?', 'unzulässig'], ['Welcher Religion gehören Sie an?', 'unzulässig'], ['Planen Sie Kinder?', 'unzulässig']] },
   { tpl: (a, b) => `Unterrichts-NWA: <b>${a}</b> erreicht ${b} Punkte.`, pairs: [['Laura Schneider', '405'], ['Markus Hoffmann', '280'], ['Kevin Müller', '90']] },
 ];
 
@@ -1557,6 +1658,10 @@ const TIPS = [
   'Der Lebenslauf endet mit <b>Ort, aktuellem Datum und persönlicher Unterschrift</b>.',
   'Absolute Objektivität gibt es bei der Scoring-Tabelle nicht: Kriterien, Gewichtung und Punkte setzen <b>Menschen</b> fest.',
   'Laura ist in jedem Kriterium mindestens so gut wie Markus – deshalb kann <b>keine Gewichtung</b> die Reihenfolge der beiden umdrehen.',
+  'Die Einladung zum <b>Vorstellungsgespräch</b> gilt als <b>erste Vorentscheidung</b> – die Unterlagen haben überzeugt.',
+  'Ein <b>Assessmentcenter</b> ist aufwendig – man setzt es vor allem bei der <b>gehobenen Stellenbesetzung</b> (Führungskräfte) ein.',
+  'Nutzen der Scoring-Tabelle: <b>qualitative und subjektive Fakten</b> durch Punkte <b>vergleichbar</b> machen.',
+  'Besondere Unterlagen wie das <b>Führungszeugnis</b> legt man nur bei, wenn die Stellenanzeige sie <b>anfordert</b>.',
   'Laut Mitschrift ist die <b>Reflexion</b> nicht Prüfungsstoff – dafür alles rund um Anzeige, Beschaffung, Bewerbung und Scoring.',
 ];
 
@@ -1577,6 +1682,8 @@ const ABK = [
   ['Zeitarbeit', 'Personal­leasing', 'Arbeitskräfte von einer anderen Firma „ausleihen“ – extern, kurzfristig.'],
   ['Initiativ­bewerbung', 'ohne Stellenanzeige', 'Bewerbung aus eigenem Antrieb, obwohl keine Stelle ausgeschrieben ist.'],
   ['„weißer Fleck“', 'Lücke im Lebenslauf', 'Suggeriert, dass man etwas zu verbergen hat – schlüssig erklären!'],
+  ['AC', 'Assessment­center', 'Interviews, Gruppendiskussion, Rollenspiel, Präsentation – vor allem für Führungskräfte.'],
+  ['Personal­fragebogen', 'einheitliches Formular des Betriebs', 'Personalien, persönliche Verhältnisse, Gehaltswunsch – falsche Angaben → Anfechtung möglich.'],
   ['Kennziffer', 'Referenz­nummer der Stelle', 'Damit die Personalabteilung die Bewerbung richtig zuordnet.'],
 ];
 
@@ -1665,6 +1772,17 @@ const FADEN = [
     ],
   },
   {
+    id: 'auswahl', e: '🧩', t: 'Gespräch, Test & Co.', sub: 'Vorstellungsgespräch · Fragebogen · Einstellungstest · Assessmentcenter',
+    slides: () => [
+      `${Art.svg('auswahl')}<p>Die Scoring-Tabelle wertet die <b>Bewerbungsunterlagen</b> aus. Wer überzeugt, wird eingeladen – die Einladung zum <b>Vorstellungsgespräch</b> gilt als <b>erste Vorentscheidung</b>.</p><p>Das Gespräch <b>vollendet das Gesamtbild</b> (Kontaktfähigkeit, Selbstbewusstsein, Aussehen, Körpersprache) – und der Bewerber kann <b>eigene Fragen</b> stellen. Gefragt wird <b>AGG-konform</b>.</p>`,
+      `${Art.svg('ac')}<p>Weitere Methoden: der <b>Personalfragebogen</b> (einheitliches Formular – falsche Angaben auf zulässige Fragen können zur Anfechtung des Vertrags führen), <b>Einstellungstests</b> (z. B. Zahlenreihen, Persönlichkeitstests) und das <b>Assessmentcenter</b> für Führungskräfte: Interviews, Gruppendiskussionen, Rollenspiele, Präsentationen – auch unter Stress.</p>`,
+    ],
+    qs: [
+      { q: 'Wofür setzt man ein Assessmentcenter vor allem ein?', o: ['für Führungskräfte', 'für Aushilfen in den Ferien', 'für alle Auszubildenden eines Jahrgangs', 'nur für interne Versetzungen'], c: 0 },
+      { q: 'Welche Frage ist im Vorstellungsgespräch unzulässig?', o: ['Planen Sie Kinder?', 'Wann können Sie anfangen?', 'Welche CAD-Programme kennen Sie?', 'Welchen Gehaltswunsch haben Sie?'], c: 0 },
+    ],
+  },
+  {
     id: 'praes', e: '🎤', t: 'Entscheiden & präsentieren', sub: 'Fall CTE: Laura, Markus, Kevin',
     slides: () => [
       `${Art.svg('fall')}<p><b>Fall CTE:</b> Drei Bewerbungen auf eine Technikerstelle in Maschinenbau und Konstruktion.</p><p><b>Laura Schneider</b> – Technikerin mit vier Jahren Konstruktionspraxis, konkret und mit Unternehmensbezug. <b>Markus Hoffmann</b> – Techniker, aber nur Grundkenntnisse in CAD und viele Floskeln. <b>Kevin Müller</b> – Kaufmann für Büromanagement ohne technische Ausbildung.</p>`,
@@ -1683,7 +1801,7 @@ const NOTES = [
     id: 'ueber', title: 'Überblick: Begriffe & roter Faden', art: 'ueber', html: () => `
     <p class="lead">Erst das große Ganze – dann die Details.</p>
     <figure>${Art.svg('ueber')}</figure>
-    <ol><li><b>Personalbedarf</b> erkennen (Rente, Wachstum, neues Geschäftsfeld)</li><li><b>Personalbeschaffung</b>: intern oder extern – z. B. mit einer <b>Stellenanzeige</b></li><li>Bewerbungen gehen ein: <b>Bewerbungsmappe</b> mit Anschreiben, Deckblatt, Lebenslauf, Zeugnissen</li><li><b>Vorauswahl</b>: Unterlagen prüfen, zwischen den Zeilen lesen, Ungeeignete aussortieren</li><li><b>Endauswahl</b> mit der <b>Scoring-Tabelle</b> (Nutzwertanalyse)</li><li>Vorstellungsgespräch → Entscheidung → Präsentation der Empfehlung</li></ol>
+    <ol><li><b>Personalbedarf</b> erkennen (Rente, Wachstum, neues Geschäftsfeld)</li><li><b>Personalbeschaffung</b>: intern oder extern – z. B. mit einer <b>Stellenanzeige</b></li><li>Bewerbungen gehen ein: <b>Bewerbungsmappe</b> mit Anschreiben, Deckblatt, Lebenslauf, Zeugnissen</li><li><b>Vorauswahl</b>: Unterlagen prüfen, zwischen den Zeilen lesen, Ungeeignete aussortieren</li><li><b>Endauswahl</b> mit der <b>Scoring-Tabelle</b> (Nutzwertanalyse)</li><li><b>Vorstellungsgespräch</b> – evtl. Fragebogen, Einstellungstest, Assessmentcenter → Entscheidung → Präsentation der Empfehlung</li></ol>
     <h3>Begriffe</h3>
     <table class="tbl"><tr><th>Begriff</th><th>Bedeutung</th></tr>
     <tr><td><b>Personalbedarf</b></td><td>wie viele (und welche) Arbeitskräfte zusätzlich gebraucht werden</td></tr>
@@ -1697,7 +1815,7 @@ const NOTES = [
     <tr><td><b>Scoring-Tabelle</b></td><td>= [[Nutzwertanalyse]]: Kriterien gewichten, Punkte vergeben, Summe vergleichen</td></tr>
     <tr><td><b>Initiativbewerbung</b></td><td>Bewerbung [[ohne ausgeschriebene Stelle]]</td></tr></table>
     <h3>Prüfungsstoff laut Mitschrift</h3>
-    <ul><li>Scoring-Tabelle (Nutzwertanalyse)</li><li>Stellenanzeige komplett</li><li>„Zwischen den Zeilen lesen“</li><li>Personalbeschaffung intern / extern</li><li>Präsentation Bewerber</li></ul>
+    <ul><li>Scoring-Tabelle (Nutzwertanalyse)</li><li>Bewerberauswahl: die Methoden (Präsentation)</li><li>Stellenanzeige komplett</li><li>„Zwischen den Zeilen lesen“</li><li>Personalbeschaffung intern / extern</li><li>Präsentation Bewerber</li></ul>
     ${nl('Laut Mitschrift <b>nicht</b> Prüfungsstoff: die <b>Reflexion</b>.')}`,
   },
   {
@@ -1821,9 +1939,56 @@ const NOTES = [
     ${ex('Üben: <b>🩺 Lebenslauf-Doktor</b> im Reiter Spiele – finde die Fehler in einem Lebenslauf.')}`,
   },
   {
+    id: 'auswahl', title: 'Bewerberauswahl: die Methoden', art: 'auswahl', html: () => `
+    <p class="lead">Präsentation „Bewerber auswählen und einstellen“</p>
+    <figure>${Art.svg('auswahl')}</figure>
+    <h3>Bewerberauswahl – Methoden</h3>
+    ${ms('<ul><li>[[Auswertung der Bewerbungsunterlagen]] ([[Scoring-Tabelle]])</li><li>[[Vorstellungs- und Auswahlgespräch]]</li><li>[[Fragebogen]]</li><li>[[Einstellungstests]] ([[Persönlichkeitstests]])</li><li>[[Assessmentcenter]] ([[Führungskräfte]])</li></ul>')}
+    <h3>Auswertung der Bewerbungsunterlagen</h3>
+    <table class="tbl"><tr><th>Vollständige Bewerbung</th><th>Besondere Unterlagen</th></tr>
+    <tr><td>[[Bewerbungsschreiben]]<br>[[Lebenslauf]]<br>[[Lichtbild]]<br>[[Zeugniskopien]] (logische Reihenfolge)</td><td><small>wenn in der Stellenanzeige [[angefordert]]:</small><br>Zertifikate über Schulungen oder Kurse<br>Praktikumsbescheinigungen<br>[[polizeiliches Führungszeugnis]]</td></tr></table>
+    ${ms('<p><b>Nutzen der Scoring-Tabelle:</b> Methode zur [[Entscheidungsfindung]] durch [[Punktebewertung]] von [[qualitativen]] und [[subjektiven]] Fakten, um diese [[vergleichbar]] zu machen.</p><p><b>Mögliche Auswahlkriterien – Techniker im Maschinenbau:</b> [[räumliches Vorstellungsvermögen]] · gute [[Englischkenntnisse]] · [[Reisebereitschaft]] · [[CAD-Kenntnisse]] · …</p>')}
+    ${ex('Bewertet wird mit Punkten von 1 bis 5 – je besser, desto mehr Punkte (max. 5). Mehr dazu im Spickzettel <b>Nutzwertanalyse</b>.')}
+    <h3>Vorstellungsgespräch</h3>
+    <figure>${Art.svg('gespraech')}</figure>
+    ${ms('<ul><li>Die Einladung gilt als [[erste Vorentscheidung]].</li><li>Es erfüllt zwei Aufgaben:<ul><li>[[Vollendung des Gesamtbildes]] über den Bewerber – z. B. Informationen über [[persönliche Eigenschaften]] (Kontaktfähigkeit, Selbstbewusstsein, Energie …) oder [[äußere Eigenschaften]] (Aussehen und Benehmen, Körpersprache …)</li><li>Der Bewerber hat die Möglichkeit, [[Fragen zu stellen]].</li></ul></li><li>Beachtung des [[Allgemeinen Gleichbehandlungsgesetzes]] (AGG) bei der Fragestellung.</li></ul>')}
+    <h3>Fragebogen (Personalfragebogen)</h3>
+    <p>Ein einheitliches Formular des Betriebs – im Beispiel der Präsentation mit diesen Teilen:</p>
+    <table class="tbl"><tr><td><b>Personalien</b></td><td>Name, Geburtsdatum, Anschrift, Telefon, Familienstand …</td></tr>
+    <tr><td><b>Persönliche Verhältnisse</b></td><td>Schwerbehinderung, Krankheiten, die die Arbeitsfähigkeit für <i>dieses</i> Arbeitsverhältnis einschränken, Bereitschaft zur ärztlichen Eignungsuntersuchung</td></tr>
+    <tr><td><b>Berufliche Beschäftigung</b></td><td>frühere Beschäftigungen · schon einmal im Unternehmen beschäftigt? · in ungekündigter Stellung?</td></tr>
+    <tr><td><b>Sonstiges</b></td><td>Gehaltswunsch · Vorstrafen · Lohnpfändungen · frühester Eintrittstermin</td></tr></table>
+    ${ms('<p>Am Ende versichert der Bewerber, alles [[vollständig und wahrheitsgemäß]] angegeben zu haben. [[Unrichtige Angaben]] können zur [[Anfechtung des Arbeitsvertrages]] führen; im Falle einer Einstellung kommt der Fragebogen in die [[Personalakte]].</p>')}
+    ${ex('Die Anmerkungen im Beispiel-Fragebogen zeigen: Nicht jede Frage ist erlaubt. Die Frage nach einer Schwerbehinderung ist <b>strittig (wohl unzulässig)</b>, Fragen nach Vorstrafen oder Ermittlungsverfahren sind nur eingeschränkt zulässig.')}
+    <h3>Darf man das fragen?</h3>
+    <table class="tbl"><tr><th>✅ zulässig</th><th>🚫 unzulässig</th></tr>
+    <tr><td>Ausbildung, Kenntnisse, Berufserfahrung · frühester Eintrittstermin · ungekündigte Stellung · Gehaltswunsch · Krankheiten, die <i>diese</i> Arbeit einschränken · Vorstrafen, <i>wenn</i> sie für die Stelle wichtig sind</td><td>[[Schwangerschaft]] und Familienplanung · [[Religion]] (außer z. B. bei der Kirche) · [[Partei]] und [[Gewerkschaft]] · Herkunft · allgemeine Krankheitsgeschichte · Vermögen (außer bei Stellen mit Geld und Vertrauen)</td></tr></table>
+    ${ex('Faustregel: Gefragt werden darf, was für die <b>Stelle</b> wichtig ist. Auf eine <b>unzulässige</b> Frage darf der Bewerber sogar falsch antworten („Recht zur Lüge“) – ohne dass der Vertrag deshalb angefochten werden kann. Üben: <b>🗣️ Darf man das fragen?</b> im Reiter Spiele.')}
+    <h3>Einstellungstests</h3>
+    <p>Prüfen z. B. [[logisches Denken]] und Konzentration – meist unter [[Zeitdruck]]; dazu kommen [[Persönlichkeitstests]]. Aus dem Beispiel der Präsentation:</p>
+    <table class="tbl"><tr><th>Zahlenreihe</th><th>nächste Zahl</th><th>Regel</th></tr>
+    <tr><td>243 · 81 · 27 · 9 · 3</td><td>[[1]]</td><td>: 3</td></tr>
+    <tr><td>8 · 13 · 20 · 29 · 40</td><td>[[53]]</td><td>+5, +7, +9, +11, +13</td></tr>
+    <tr><td>20 · 18 · 36 · 33 · 99</td><td>[[95]]</td><td>−2, ·2, −3, ·3, −4</td></tr>
+    <tr><td>55 · 11 · 110 · 33 · 220</td><td>[[99]]</td><td>zwei Reihen: ·2 und&nbsp;·3</td></tr></table>
+    <p>Außerdem: „Was passt nicht in die Reihe?“ – mit Buchstaben oder Figuren.</p>
+    ${ex('Selbst ausprobieren: <b>🔢 Einstellungstest</b> im Reiter Spiele – mit allen Zahlenreihen aus der Präsentation.')}
+    <h3>Assessmentcenter</h3>
+    <figure>${Art.svg('ac')}</figure>
+    ${ms('<p><b>Einsatzbereich:</b> [[gehobene Stellenbesetzung]] ([[Führungskraft]])</p><p><b>Inhalte:</b> [[strukturierte Interviews]] · [[Gruppendiskussionen]] · [[Rollenspiele]] (Verkaufsgespräche) · [[Präsentationsaufgaben]]</p><p><b>Ziele des Arbeitgebers:</b> [[Stärken/Schwächen/Charaktereigenschaften]] erkennen · Testen des Bewerberverhaltens bei [[Stresssituationen]]</p>')}
+    <h3>Methoden im Vergleich</h3>
+    <table class="tbl"><tr><th>Methode</th><th>zeigt vor allem</th><th>Aufwand</th></tr>
+    <tr><td>Unterlagen + Scoring-Tabelle</td><td>Hard Skills, Werdegang</td><td>gering</td></tr>
+    <tr><td>Vorstellungsgespräch</td><td>Auftreten, Soft Skills, Gesamtbild</td><td>mittel</td></tr>
+    <tr><td>Fragebogen</td><td>einheitliche Angaben zur Person</td><td>gering</td></tr>
+    <tr><td>Einstellungstest</td><td>logisches Denken, Persönlichkeit</td><td>mittel</td></tr>
+    <tr><td>Assessmentcenter</td><td>Verhalten in der Gruppe und unter Stress</td><td>hoch</td></tr></table>`,
+  },
+  {
     id: 'nwa', title: 'Nutzwertanalyse (Scoring-Tabelle)', art: 'nwa', html: () => `
     <p class="lead">Nutzwertanalyse – Bewerberauswahl</p>
     <figure>${Art.svg('nwa')}</figure>
+    ${ms('<p><b>Nutzen der Scoring-Tabelle</b> (Präsentation): Methode zur [[Entscheidungsfindung]] durch [[Punktebewertung]] von [[qualitativen]] und [[subjektiven]] Fakten, um diese [[vergleichbar]] zu machen.</p>')}
     <h3>So geht’s</h3>
     <ol><li><b>Auswahlkriterien</b> festlegen – aus dem Anforderungsprofil: [[Hard Skills]] und [[Soft Skills]]</li><li><b>Gewichtung</b> in % – zusammen genau [[100 %]]</li><li><b>Bewertungspunkte</b> je Bewerber: [[1 bis 5]] – je besser, desto mehr Punkte (max. 5)</li><li><b>Ergebnis</b> = [[Gewichtung · Bewertung]]</li><li><b>Summe</b> je Bewerber (Gesamtnutzwert) – die [[höchste Summe]] gewinnt</li></ol>
     <div class="formula">Ergebnis = Gewichtung (%) · Bewertungspunkte &nbsp;·&nbsp; Höchstwert = 100 · 5 = 500</div>
@@ -1855,7 +2020,7 @@ const NOTES = [
   },
 ];
 
-const TOPIC_NOTE = { ueber: 'ueber', besch: 'besch', anz: 'anz', zeilen: 'zeilen', mappe: 'mappe', fehler: 'fehler', lebenslauf: 'lebenslauf', nwa: 'nwa', fall: 'fall' };
+const TOPIC_NOTE = { ueber: 'ueber', besch: 'besch', anz: 'anz', zeilen: 'zeilen', mappe: 'mappe', fehler: 'fehler', lebenslauf: 'lebenslauf', auswahl: 'auswahl', nwa: 'nwa', fall: 'fall' };
 
 </script>
   <script>
@@ -1865,6 +2030,8 @@ const TOPIC_NOTE = { ueber: 'ueber', besch: 'besch', anz: 'anz', zeilen: 'zeilen
    FEHLER / DET – Anschreiben-Detektiv: Welcher Fehler vom Infoblatt steckt im Satz?
    CVERR  – Lebenslauf-Doktor: mögliche Fehler im Lebenslauf
    ADS    – Anzeigen-Baukasten: Schnipsel den 5 Bausteinen zuordnen (+ AGG-Stolperstein)
+   FRAGEN – Darf man das fragen? Zulässige und unzulässige Fragen in Fragebogen und Vorstellungsgespräch
+   ETEST  – Einstellungstest: die Zahlenreihen vom Testblatt der Präsentation (mit Lösung und Regel)
    Alle Personen und Firmen außer dem Fall CTE sind erfunden. */
 
 const Kreuz = (() => {
@@ -1889,6 +2056,11 @@ const Kreuz = (() => {
     ['GLEICHBEHANDLUNG', 'Das G in der Mitte von AGG'],
     ['DIVERS', 'Das d in (m/w/d)'],
     ['DECKBLATT', 'Erste Seite in der Mappe'],
+    ['FRAGEBOGEN', 'Personal…: einheitliches Formular, das jeder Bewerber ausfüllt'],
+    ['ROLLENSPIEL', 'Übung im Assessmentcenter, z. B. ein Verkaufsgespräch'],
+    ['LICHTBILD', 'Gehört laut Präsentation zur vollständigen Bewerbung (Foto)'],
+    ['VORENTSCHEIDUNG', 'Die Einladung zum Gespräch gilt als erste …'],
+    ['FÜHRUNGSKRAFT', 'Für sie setzt man vor allem ein Assessmentcenter ein'],
     ['ANSCHREIBEN', 'Liegt lose obendrauf, nicht in der Mappe'],
     ['BÜROKLAMMER', 'Damit wird das Anschreiben oben festgesteckt'],
     ['LEBENSLAUF', 'Kommt direkt nach dem Deckblatt'],
@@ -2062,6 +2234,63 @@ const ADS = [
     agg: -1,
   },
 ];
+
+// ───────────── Darf man das fragen? ─────────────
+// [Frage, Stelle, zulässig?, Erklärung] – Faustregel: erlaubt ist, was für die Stelle wichtig ist; was das AGG schützt oder Privatsache ist, ist tabu
+const FRAGEN_STD = 'Techniker/in Konstruktion · Industriebetrieb';
+const FRAGEN = [
+  ['Wann können Sie die Arbeit frühestens aufnehmen?', FRAGEN_STD, true, 'Der Eintrittstermin ist für die Planung wichtig – er steht auch im Fragebogen der Präsentation.'],
+  ['Sind Sie zurzeit in ungekündigter Stellung?', FRAGEN_STD, true, 'Wichtig für Kündigungsfrist und Eintrittstermin – steht so im Fragebogen der Präsentation.'],
+  ['Welche Gehaltsvorstellung haben Sie?', FRAGEN_STD, true, 'Der Gehaltswunsch darf gefragt werden (Fragebogen: „Gehaltswunsch?“).'],
+  ['Waren Sie schon einmal bei uns beschäftigt – z. B. als Aushilfe oder Praktikant?', FRAGEN_STD, true, 'Steht im Fragebogen der Präsentation – wichtig u. a. für befristete Verträge.'],
+  ['Leiden Sie an einer Krankheit, die Ihre Arbeitsfähigkeit für genau diese Stelle einschränkt oder andere gefährdet?', FRAGEN_STD, true, 'Zulässig, weil die Frage auf die Stelle bezogen ist – so steht sie auch im Fragebogen.'],
+  ['Wären Sie mit einer ärztlichen Eignungsuntersuchung einverstanden?', FRAGEN_STD, true, 'Die Bereitschaft dazu darf abgefragt werden – steht so im Fragebogen der Präsentation.'],
+  ['Mit welchen 3D-CAD-Programmen haben Sie schon konstruiert?', FRAGEN_STD, true, 'Eine fachliche Frage zur Stelle – immer zulässig.'],
+  ['Sind Sie bereit, mehrmals im Monat zu Kunden zu reisen?', FRAGEN_STD, true, 'Reisebereitschaft ist ein mögliches Auswahlkriterium (Präsentation) – wenn die Stelle es verlangt, darf man fragen.'],
+  ['Unterliegen Sie einem Wettbewerbsverbot Ihres bisherigen Arbeitgebers?', FRAGEN_STD, true, 'Das betrifft direkt die neue Tätigkeit – zulässig.'],
+  ['Sind Sie wegen Verkehrsdelikten vorbestraft?', 'Berufskraftfahrer/in · Spedition', true, 'Nach Vorstrafen darf nur gefragt werden, wenn sie für die Stelle wichtig sind – bei Berufskraftfahrern sind Verkehrsdelikte das.'],
+  ['Sind Sie wegen Diebstahl oder Betrug vorbestraft?', 'Kassierer/in · Bank', true, 'Wer mit fremdem Geld umgeht, muss vertrauenswürdig sein – Vermögensdelikte sind hier für die Stelle wichtig.'],
+  ['Haben Sie einen gültigen Führerschein der Klasse B?', 'Servicetechniker/in im Außendienst mit Firmenwagen', true, 'Für diese Stelle braucht man den Führerschein – also darf man fragen.'],
+  ['Sind Sie schwanger?', FRAGEN_STD, false, 'Unzulässig – sie würde Frauen wegen ihres Geschlechts benachteiligen (AGG).'],
+  ['Planen Sie in nächster Zeit Kinder?', FRAGEN_STD, false, 'Familienplanung ist Privatsache – und benachteiligt vor allem Frauen (AGG).'],
+  ['Welcher Religion gehören Sie an?', FRAGEN_STD, false, 'Religion ist durch das AGG geschützt – nur bei kirchlichen Arbeitgebern kann das anders sein.'],
+  ['Sind Sie Mitglied einer Gewerkschaft?', FRAGEN_STD, false, 'Unzulässig – niemand darf wegen einer Gewerkschaftsmitgliedschaft benachteiligt werden.'],
+  ['Welche Partei wählen Sie?', FRAGEN_STD, false, 'Die politische Einstellung ist Privatsache – außer man bewirbt sich z. B. bei einer Partei.'],
+  ['Welche Krankheiten hatten Sie in den letzten fünf Jahren?', FRAGEN_STD, false, 'Zu allgemein – erlaubt sind nur Fragen nach Krankheiten, die die Arbeit auf dieser Stelle einschränken.'],
+  ['Wollen Sie demnächst heiraten?', FRAGEN_STD, false, 'Heiratspläne sind Privatsache und haben mit der Eignung nichts zu tun.'],
+  ['Aus welchem Land stammt Ihre Familie?', FRAGEN_STD, false, 'Die ethnische Herkunft ist durch das AGG geschützt.'],
+  ['Wie alt sind Sie – passen Sie überhaupt in unser junges Team?', FRAGEN_STD, false, 'Benachteiligung wegen des Alters – nach dem AGG verboten.'],
+  ['Sind Sie wegen zu schnellen Fahrens vorbestraft?', 'Konstrukteur/in im Büro', false, 'Hat mit der Stelle nichts zu tun – nach Vorstrafen darf nur gefragt werden, wenn sie für die Stelle wichtig sind.'],
+  ['Haben Sie Schulden oder laufende Kredite?', FRAGEN_STD, false, 'Vermögensverhältnisse gehen den Arbeitgeber nichts an – außer bei Stellen mit Geld und besonderem Vertrauen.'],
+  ['Sind Sie als schwerbehindert anerkannt?', FRAGEN_STD, false, 'Die Anmerkung im Fragebogen der Präsentation sagt: Zulässigkeit strittig – wohl unzulässig (Benachteiligung wegen Behinderung).'],
+];
+
+// ───────────── Einstellungstest: Testblatt aus der Präsentation ─────────────
+// [Zahlenreihe, nächste Zahl, Regel]
+const ETEST = [
+  [[2, 4, 6, 8, 10], 12, '+2'],
+  [[5, 3, 1, -1, -3], -5, '−2'],
+  [[1, 2, 4, 8, 16], 32, '·2'],
+  [[8, 4, 6, 3, 5], 2.5, ':2 und +2 im Wechsel'],
+  [[243, 81, 27, 9, 3], 1, ':3'],
+  [[0.2, 1, 5, 25, 125], 625, '·5'],
+  [[20, 18, 36, 33, 99], 95, '−2, ·2, −3, ·3, −4'],
+  [[12, 13, 11, 14, 10], 15, '+1, −2, +3, −4, +5'],
+  [[1, 2, 6, 24, 120], 720, '·2, ·3, ·4, ·5, ·6'],
+  [[30, 60, 20, 80, 16], 96, '·2, :3, ·4, :5, ·6'],
+  [[3, 3, 5, 15, 19], 95, '·1, +2, ·3, +4, ·5'],
+  [[23, 20, 24, 19, 25], 18, '−3, +4, −5, +6, −7'],
+  [[300, 150, 152, 76, 78], 39, ':2 und +2 im Wechsel'],
+  [[4, 5, 7, 10, 14], 19, '+1, +2, +3, +4, +5'],
+  [[8, 13, 20, 29, 40], 53, '+5, +7, +9, +11, +13'],
+  [[55, 11, 110, 33, 220], 99, 'zwei Reihen im Wechsel: 55 → 110 → 220 (·2) und 11 → 33 → 99 (·3)'],
+  [[24, 98, 37, 24, 98], 37, 'die Gruppe 24 · 98 · 37 wiederholt sich'],
+  [[24, 21, 63, 60, 180], 177, '−3 und ·3 im Wechsel'],
+  [[1, 2, 3, 5, 7, 11, 13], 17, 'Primzahlen (vorne mit der 1)'],
+  [[27, 23, 46, 43, 86], 84, '−4, ·2, −3, ·2, −2'],
+];
+// Aufgabe 2 vom Testblatt: „Was passt nicht in die Reihe?“ – Kästchen als [oben links, oben rechts, unten links, unten rechts]
+const ETEST_L = { boxes: [['C', 'D', 'F', 'E'], ['G', 'H', 'J', 'I'], ['K', 'L', 'N', 'M'], ['O', 'P', 'Q', 'R'], ['S', 'T', 'V', 'U']], odd: 3, why: 'In (d) stehen die Buchstaben zeilenweise (O P / Q R) – in allen anderen Kästchen laufen sie im Uhrzeigersinn.' };
 
 </script>
   <script>
@@ -2580,7 +2809,9 @@ function ownRes() {
 /* Bewerbungs-Spiele (Reiter „Spiele“)
    · Anschreiben-Detektiv: Welcher Fehler vom Infoblatt steckt im Satz? (Sätze u. a. aus den CTE-Anschreiben)
    · Lebenslauf-Doktor: In einem Lebenslauf stecken Fehler – antippen und behandeln
-   · Anzeigen-Baukasten: Schnipsel den 5 Bausteinen zuordnen, danach den AGG-Stolperstein finden */
+   · Anzeigen-Baukasten: Schnipsel den 5 Bausteinen zuordnen, danach den AGG-Stolperstein finden
+   · Darf man das fragen? Zulässige und unzulässige Fragen in Personalfragebogen und Vorstellungsgespräch
+   · Einstellungstest: Zahlenreihen und „Was passt nicht in die Reihe?“ – wie das Testblatt der Präsentation, mit Stoppuhr */
 
 // ───────────── Anschreiben-Detektiv ─────────────
 let det = null;
@@ -2861,11 +3092,214 @@ function bkCheck() {
   setTimeout(() => { const b = $('#bkn'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 60);
 }
 
+// ───────────── Darf man das fragen? ─────────────
+let frq = null;
+function fqView(arg) {
+  if (arg === 'run') return frq ? fqDraw() : location.replace('#/fragen');
+  frq = null;
+  const d = S.fq;
+  view().innerHTML = `<div class="top"><button class="iconbtn" onclick="location.hash='#/spiele'">${ico('back')}</button><h2>Darf man das fragen?</h2></div>
+  <div class="card nt-hero" style="text-align:center"><div class="artbox" style="max-width:210px;margin:0 auto">${Art.svg('fragen')}</div>
+    <p style="margin:12px 0 0">Personalfragebogen und Vorstellungsgespräch: <b>Nicht jede Frage ist erlaubt.</b> 10 Fragen – <b>zulässig</b> oder <b>unzulässig</b>? Achte auf die <b>Stelle</b>: Manche Frage ist nur bei bestimmten Stellen erlaubt.</p>
+    <div class="statgrid" style="margin-top:14px"><div class="stat"><b>${d.n}</b><span>Runden</span></div><div class="stat"><b>${d.best}/10</b><span>Bestwert</span></div><div class="stat"><b>${d.ok}</b><span>richtig gesamt</span></div></div></div>
+  <button class="btn primary big block" id="fqs" style="margin-top:14px">🗣️ Gespräch starten</button>
+  <button class="btn ghost block" id="fqn" style="margin-top:8px">${ico('book')} Spickzettel: Bewerberauswahl</button>`;
+  $('#fqs').onclick = fqStart;
+  $('#fqn').onclick = () => go('#/note/auswahl');
+}
+function fqStart() {
+  const k = R(4, 6);
+  frq = { items: shuffle([...shuffle(FRAGEN.filter(f => f[2])).slice(0, k), ...shuffle(FRAGEN.filter(f => !f[2])).slice(0, 10 - k)]), i: 0, ok: 0, xp: 0, streak: 0, wrong: [], answered: false };
+  go('#/fragen/run');
+}
+function fqDraw() {
+  if (frq.i >= frq.items.length) return fqResult();
+  $('#app').classList.add('focus');
+  frq.answered = false;
+  const [q, job, yes, why] = frq.items[frq.i];
+  const score = () => `<span class="pts">🗣️ ${frq.ok} richtig</span><span>${frq.streak >= 2 ? `🔥 ${frq.streak} in Folge` : ''}</span>`;
+  view().innerHTML = `<div class="sbar"><button class="iconbtn" id="fqx">${ico('x')}</button><div class="bar"><i style="width:${frq.i / frq.items.length * 100}%"></i></div><div class="cnt">${frq.i + 1}/${frq.items.length}</div></div>
+    <div class="dscore">${score()}</div>
+    <div class="qcard"><div class="letter"><div class="lsrc">Stelle: ${job}</div><div class="ltxt">„${q}“</div></div>
+      <div class="q" style="margin-top:14px">Darf der Arbeitgeber das fragen?</div>
+      <div class="opts" id="fqo"><button class="opt" data-v="1"><span class="lt">✅</span><span>zulässig</span></button><button class="opt" data-v="0"><span class="lt">🚫</span><span>unzulässig</span></button></div></div>
+    <div class="actions" id="fqa"></div>`;
+  $('#fqx').onclick = () => modal('Gespräch beenden?', 'Die bisher beantworteten Fragen bleiben gezählt.', [['Weiter', 'btn', null], ['Beenden', 'btn bad', () => { frq.items = frq.items.slice(0, frq.i + (frq.answered ? 1 : 0)); fqResult(); }]]);
+  const box = $('#fqo');
+  box.onclick = e => {
+    const b = e.target.closest('.opt'); if (!b || box.classList.contains('locked')) return;
+    const ok = (b.dataset.v === '1') === yes;
+    box.classList.add('locked'); frq.answered = true;
+    box.querySelectorAll('.opt').forEach(o => o.classList.add((o.dataset.v === '1') === yes ? 'ok' : o === b ? 'no' : 'dim'));
+    if (ok) { frq.ok++; frq.streak++; S.fq.ok++; } else { frq.streak = 0; frq.wrong.push(frq.items[frq.i]); }
+    $('.dscore').innerHTML = score();
+    const xp = ok ? 5 + (frq.streak >= 3 ? 2 : 0) : 1; frq.xp += xp; addXP(xp); flyXP('+' + xp); logAnswer(ok); save(); vib(ok ? 12 : [30, 40, 30]);
+    $('#fqa').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><b class="h">${ok ? pick(['Richtig! ✅', 'Genau so! ⚖️', 'Sauber erkannt! 🎯']) : 'Leider daneben'}</b><div><b>${yes ? 'Zulässig' : 'Unzulässig'}</b> – ${why}</div></div>
+      <button class="btn primary big block" id="fqnx">${frq.i + 1 < frq.items.length ? 'Nächste Frage' : 'Ergebnis ansehen'}</button>`;
+    $('#fqnx').onclick = () => { frq.i++; fqDraw(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    setTimeout(() => $('#fqnx') && $('#fqnx').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+  };
+}
+function fqResult() {
+  const n = frq.items.length, pct = n ? Math.round(frq.ok / n * 100) : 0;
+  if (!frq.saved) { frq.saved = true; if (n) { S.fq.n++; if (n === 10) S.fq.best = Math.max(S.fq.best, frq.ok); } save(); }
+  $('#app').classList.remove('focus');
+  view().innerHTML = `<div class="result"><div class="big-emoji">${pct >= 90 ? '🏆' : pct >= 70 ? '⚖️' : '🗣️'}</div><h2>${pct >= 90 ? 'Fair und rechtssicher!' : pct >= 70 ? 'Gut gefragt!' : n ? 'Noch mal üben!' : 'Gespräch beendet'}</h2><div class="muted">Darf man das fragen?</div>
+    ${ring(pct, 'richtig', 150)}
+    <div class="statgrid"><div class="stat"><b>${frq.ok}/${n}</b><span>richtig</span></div><div class="stat"><b>+${frq.xp}</b><span>XP</span></div><div class="stat"><b>${S.fq.best}/10</b><span>Bestwert</span></div></div>
+    <div style="text-align:left;margin-top:14px">${ex('Merke: Auf eine <b>unzulässige</b> Frage darf der Bewerber falsch antworten („Recht zur Lüge“). Falsche Antworten auf <b>zulässige</b> Fragen können zur Anfechtung des Arbeitsvertrags führen.')}</div>
+    <div class="stack" style="margin-top:18px"><button class="btn primary big block" id="fqag">Neue Runde</button><button class="btn ghost block" id="fqh">Zurück zu den Spielen</button></div>
+    ${frq.wrong.length ? `<div class="wrongs"><div class="sec-title">Zum Nachlesen</div>${frq.wrong.map(([q, job, yes, why]) => `<div class="wrong"><div class="wq">„${q}“ <small class="muted">(${job})</small></div><div class="wa"><b>${yes ? 'Zulässig' : 'Unzulässig'}</b> – ${why}</div></div>`).join('')}</div>` : ''}</div>`;
+  if (pct >= 80 && n) confetti();
+  $('#fqag').onclick = fqStart;
+  $('#fqh').onclick = () => { frq = null; go('#/spiele'); };
+  checkBadges();
+}
+
+// ───────────── Einstellungstest ─────────────
+let etst = null, etTimer = null;
+const ET_KEYS = ['7', '8', '9', 'del', '4', '5', '6', '-', '1', '2', '3', ',', '0', 'ok'];
+const ET_PAT = { uhr: [0, 1, 3, 2], gegen: [0, 2, 3, 1], zeile: [0, 1, 2, 3] };   // Buchstabe 1–4 → Feld (0 oben links, 1 oben rechts, 2 unten links, 3 unten rechts)
+const ET_PN = { uhr: 'im Uhrzeigersinn', gegen: 'gegen den Uhrzeigersinn', zeile: 'zeilenweise' };
+const etFmt = v => String(v).replace('.', ',').replace('-', '−');
+const etStop = () => { clearInterval(etTimer); etTimer = null; };
+const etClock = () => { const s = Math.floor(((etst && etst.t1) || Date.now()) / 1000 - (etst ? etst.t0 : Date.now()) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const etSol = it => it.k === 'z' ? `Lösung: <b>${etFmt(it.ans)}</b> – Regel: ${it.rule}` : `Lösung: <b>(${'abcde'[it.odd]})</b> – ${it.why}`;
+// Zufällige Zahlenreihe nach den Mustern des Testblatts
+function etGen() {
+  const s = []; let rule;
+  switch (R(0, 6)) {
+    case 0: { const a = R(2, 40), d = pick([-9, -8, -7, -6, -5, -4, -3, 3, 4, 5, 6, 7, 8, 9, 11, 12, 15]); for (let i = 0; i < 6; i++) s.push(a + i * d); rule = (d > 0 ? '+' : '−') + Math.abs(d); break; }
+    case 1: { const a = R(1, 5), r = pick([2, 3]); for (let i = 0; i < 6; i++) s.push(a * r ** i); rule = '·' + r; break; }
+    case 2: { const a = R(1, 20), d = R(1, 4), st = pick([1, 2]); s.push(a); for (let i = 0; i < 5; i++) s.push(s[i] + d + i * st); rule = `+${d}, +${d + st}, +${d + 2 * st} … (der Abstand wächst jedes Mal um ${st})`; break; }
+    case 3: { const a = R(1, 9), d = R(1, 5); s.push(a); for (let i = 0; i < 5; i++) s.push(i % 2 ? s[i] * 2 : s[i] + d); rule = `+${d} und ·2 im Wechsel`; break; }
+    case 4: { const a = R(10, 30), m = pick([1, 2]); s.push(a); for (let i = 0; i < 5; i++) s.push(s[i] + (i % 2 ? -1 : 1) * (i + 1) * m); rule = m === 1 ? '+1, −2, +3, −4, +5' : '+2, −4, +6, −8, +10'; break; }
+    case 5: { const a1 = R(2, 9), d1 = R(2, 6), a2 = R(25, 45), d2 = R(2, 5); for (let i = 0; i < 6; i++) s.push(i % 2 ? a2 - (i - 1) / 2 * d2 : a1 + i / 2 * d1); rule = `zwei Reihen im Wechsel: ${a1} → ${a1 + d1} → ${a1 + 2 * d1} (+${d1}) und ${a2} → ${a2 - d2} → ${a2 - 2 * d2} (−${d2})`; break; }
+    default: { const a = R(1, 3); s.push(a); for (let i = 0; i < 5; i++) s.push(s[i] * (i + 2)); rule = '·2, ·3, ·4, ·5, ·6'; }
+  }
+  return { k: 'z', seq: s.slice(0, 5), ans: s[5], rule };
+}
+// „Was passt nicht in die Reihe?“ – vier Kästchen folgen einem Muster, eins nicht
+function etLetters() {
+  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', st = R(0, 6), odd = R(0, 4), reg = pick(['uhr', 'gegen']), oth = pick(['uhr', 'gegen', 'zeile'].filter(x => x !== reg));
+  const boxes = [...Array(5)].map((_, i) => { const L = A.substr(st + i * 4, 4), g = []; ET_PAT[i === odd ? oth : reg].forEach((pos, j) => { g[pos] = L[j]; }); return g; });
+  const o = boxes[odd];
+  return { k: 'l', boxes, odd, why: `In (${'abcde'[odd]}) stehen die Buchstaben ${ET_PN[oth]} (${o[0]} ${o[1]} / ${o[2]} ${o[3]}) – in allen anderen Kästchen ${ET_PN[reg]}.` };
+}
+function etView(arg) {
+  if (arg === 'run') return etst ? etDraw() : location.replace('#/etest');
+  etStop(); etst = null;
+  const d = S.et, U = ETEST.length + 1;
+  view().innerHTML = `<div class="top"><button class="iconbtn" onclick="location.hash='#/spiele'">${ico('back')}</button><h2>Einstellungstest</h2></div>
+  <div class="card nt-hero" style="text-align:center"><div class="artbox" style="max-width:220px;margin:0 auto">${Art.svg('etest')}</div>
+    <p style="margin:12px 0 0">Wie im Beispiel aus der Präsentation: <b>Zahlenreihen logisch vervollständigen</b> und herausfinden, <b>was nicht in die Reihe passt</b>. Die Stoppuhr läuft mit – in echten Tests ist die Zeit knapp.</p>
+    <div class="statgrid" style="margin-top:14px"><div class="stat"><b>${d.n}</b><span>Tests</span></div><div class="stat"><b>${d.best}/10</b><span>Bestwert</span></div><div class="stat"><b>${d.uni}/${U}</b><span>Testblatt</span></div></div></div>
+  <button class="btn primary big block" id="ets" style="margin-top:14px">🔢 Test starten · 10 Aufgaben</button>
+  <button class="btn block" id="etu" style="margin-top:8px">🏫 Das Testblatt aus der Präsentation · ${U} Aufgaben</button>
+  <button class="btn ghost block" id="etn" style="margin-top:8px">${ico('book')} Spickzettel: Bewerberauswahl</button>`;
+  $('#ets').onclick = () => etStart(false);
+  $('#etu').onclick = () => etStart(true);
+  $('#etn').onclick = () => go('#/note/auswahl');
+}
+function etStart(uni) {
+  const sheet = e => ({ k: 'z', seq: e[0], ans: e[1], rule: e[2] });
+  const items = uni ? [...ETEST.map(sheet), { k: 'l', ...ETEST_L }]
+    : shuffle([...[...Array(6)].map(() => etGen()), ...shuffle(ETEST).slice(0, 2).map(sheet), etLetters(), etLetters()]);
+  etStop();
+  etst = { uni: !!uni, items, i: 0, ok: 0, xp: 0, wrong: [], t0: Date.now(), t1: 0, inp: '', answered: false };
+  etTimer = setInterval(() => { const c = $('#etclk'); if (!etst || !c) return etStop(); c.textContent = '⏱ ' + etClock(); }, 1000);
+  go('#/etest/run');
+}
+function etDraw() {
+  if (etst.i >= etst.items.length) return etResult();
+  $('#app').classList.add('focus');
+  const it = etst.items[etst.i];
+  etst.answered = false; etst.inp = '';
+  const head = `<div class="sbar"><button class="iconbtn" id="etx">${ico('x')}</button><div class="bar"><i style="width:${etst.i / etst.items.length * 100}%"></i></div><div class="cnt">${etst.i + 1}/${etst.items.length}</div></div>
+    <div class="dscore"><span class="pts">🔢 ${etst.ok} richtig</span><span id="etclk">⏱ ${etClock()}</span></div>`;
+  if (it.k === 'z') {
+    view().innerHTML = head + `<div class="qcard"><div class="q">Vervollständige die Zahlenreihe logisch.</div>
+      <div class="zr">${it.seq.map(v => `<span class="zn">${etFmt(v)}</span>`).join('')}<span class="zn q" id="etq">?</span></div>
+      <div class="keypad" id="etkp">${ET_KEYS.map(k => `<button data-k="${k}"${k === 'ok' ? ' class="ok"' : k === 'del' ? ' class="del"' : ''}${k === '0' || k === 'ok' ? ' style="grid-column:span 2"' : ''}>${{ del: '⌫', ok: 'Prüfen', '-': '±' }[k] || k}</button>`).join('')}</div></div>
+      <div class="actions" id="eta"></div>`;
+    $('#etkp').onclick = e => { const b = e.target.closest('button'); if (b) etKey(b.dataset.k); };
+  } else {
+    view().innerHTML = head + `<div class="qcard"><div class="q">Was passt nicht in die Reihe?</div>
+      <div class="lbx" id="etl">${it.boxes.map((g, j) => `<button class="lbox" data-j="${j}"><span class="lg">${g.map(ch => `<i>${ch}</i>`).join('')}</span><small>(${'abcde'[j]})</small></button>`).join('')}</div></div>
+      <div class="actions" id="eta"></div>`;
+    const box = $('#etl');
+    box.onclick = e => {
+      const b = e.target.closest('.lbox'); if (!b || box.classList.contains('locked')) return;
+      const j = +b.dataset.j;
+      box.classList.add('locked');
+      box.querySelectorAll('.lbox').forEach((o, k) => o.classList.add(k === it.odd ? 'ok' : o === b ? 'no' : 'dim'));
+      etAnswer(j === it.odd, `(${'abcde'[j]})`);
+    };
+  }
+  $('#etx').onclick = () => modal('Test beenden?', 'Die bisher gelösten Aufgaben bleiben gezählt.', [['Weiter', 'btn', null], ['Beenden', 'btn bad', () => { etst.items = etst.items.slice(0, etst.i + (etst.answered ? 1 : 0)); etResult(); }]]);
+}
+function etKey(k) {
+  if (!etst || etst.answered) return;
+  const it = etst.items[etst.i]; if (!it || it.k !== 'z') return;
+  let v = etst.inp;
+  if (k === 'del') v = v.slice(0, -1);
+  else if (k === '-') v = v.startsWith('-') ? v.slice(1) : '-' + v;
+  else if (k === ',') { if (!v.includes(',')) v = (/\d$/.test(v) ? v : v + '0') + ','; }
+  else if (k === 'ok') { if (/\d/.test(v)) etCheck(); else vib(20); return; }
+  else if (/^\d$/.test(k) && v.replace(/[-,]/g, '').length < 7) v += k;
+  etst.inp = v;
+  $('#etq').textContent = v ? etFmt(v) : '?';
+}
+function etCheck() {
+  const it = etst.items[etst.i], val = parseFloat(etst.inp.replace(',', '.')), ok = Math.abs(val - it.ans) < 1e-9;
+  const q = $('#etq'); q.classList.add(ok ? 'ok' : 'no');
+  if (!ok) q.innerHTML = `<s>${etFmt(etst.inp)}</s> ${etFmt(it.ans)}`;
+  $('#etkp').classList.add('locked');
+  etAnswer(ok, etFmt(etst.inp));
+}
+function etAnswer(ok, given) {
+  const it = etst.items[etst.i];
+  etst.answered = true;
+  if (ok) etst.ok++; else etst.wrong.push({ it, given });
+  $('.dscore .pts').textContent = `🔢 ${etst.ok} richtig`;
+  const xp = ok ? 5 : 1; etst.xp += xp; addXP(xp); flyXP('+' + xp); logAnswer(ok); save(); vib(ok ? 12 : [30, 40, 30]);
+  $('#eta').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><b class="h">${ok ? pick(['Richtig! ✅', 'Logisch! 🧠', 'Stark! 🎯']) : 'Leider falsch'}</b><div>${etSol(it)}</div></div>
+    <button class="btn primary big block" id="etnx">${etst.i + 1 < etst.items.length ? 'Nächste Aufgabe' : 'Ergebnis ansehen'}</button>`;
+  $('#etnx').onclick = () => { etst.i++; etDraw(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  setTimeout(() => $('#etnx') && $('#etnx').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+}
+// Tastatur am PC: Ziffern, Komma/Punkt, Minus, Rücktaste, Enter
+document.addEventListener('keydown', e => {
+  if (!etst || location.hash !== '#/etest/run' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (etst.answered) { if (e.key === 'Enter' && $('#etnx')) { e.preventDefault(); $('#etnx').click(); } return; }
+  const it = etst.items[etst.i]; if (!it || it.k !== 'z') return;
+  const k = { Backspace: 'del', Enter: 'ok', '-': '-', ',': ',', '.': ',' }[e.key] || (/^\d$/.test(e.key) ? e.key : null);
+  if (!k) return;
+  e.preventDefault(); etKey(k);
+});
+function etResult() {
+  etStop();
+  if (!etst.t1) etst.t1 = Date.now();
+  const n = etst.items.length, pct = n ? Math.round(etst.ok / n * 100) : 0, U = ETEST.length + 1;
+  if (!etst.saved) { etst.saved = true; if (n) { S.et.n++; S.et.ok += etst.ok; if (!etst.uni && n === 10) S.et.best = Math.max(S.et.best, etst.ok); if (etst.uni && n === U) S.et.uni = Math.max(S.et.uni, etst.ok); } save(); }
+  $('#app').classList.remove('focus');
+  view().innerHTML = `<div class="result"><div class="big-emoji">${pct >= 90 ? '🏆' : pct >= 70 ? '🧠' : '🔢'}</div><h2>${pct >= 90 ? 'Mit Bravour bestanden!' : pct >= 70 ? 'Bestanden!' : n ? 'Weiter trainieren!' : 'Test beendet'}</h2><div class="muted">${etst.uni ? 'Testblatt aus der Präsentation' : 'Einstellungstest'}</div>
+    ${ring(pct, 'richtig', 150)}
+    <div class="statgrid"><div class="stat"><b>${etst.ok}/${n}</b><span>richtig</span></div><div class="stat"><b>${etClock()}</b><span>Zeit</span></div><div class="stat"><b>+${etst.xp}</b><span>XP</span></div></div>
+    <div class="stack" style="margin-top:18px"><button class="btn primary big block" id="etag">${etst.uni ? 'Testblatt noch einmal' : 'Neuer Test'}</button><button class="btn ghost block" id="eth">Zurück zu den Spielen</button></div>
+    ${etst.wrong.length ? `<div class="wrongs"><div class="sec-title">Zum Nachlesen</div>${etst.wrong.map(({ it, given }) => `<div class="wrong"><div class="wq">${it.k === 'z' ? it.seq.map(etFmt).join(' · ') + ' · ?' : 'Was passt nicht? ' + it.boxes.map((g, j) => `(${'abcde'[j]}) ${g.join(' ')}`).join(' · ')}</div><div class="wa">Deine Antwort: ${given} · ${etSol(it)}</div></div>`).join('')}</div>` : ''}</div>`;
+  if (pct >= 80 && n) confetti();
+  const uni = etst.uni;
+  $('#etag').onclick = () => etStart(uni);
+  $('#eth').onclick = () => { etst = null; go('#/spiele'); };
+  checkBadges();
+}
+
 </script>
   <script>
 'use strict';
 /* PersoLern – Lern-App Personalbeschaffung & Bewerbung (Beschaffung intern/extern · Stellenanzeige · zwischen den Zeilen lesen ·
-   Bewerbungsmappe · Anschreiben · Lebenslauf · Nutzwertanalyse/Scoring-Tabelle · Fall CTE)
+   Bewerbungsmappe · Anschreiben · Lebenslauf · Bewerberauswahl-Methoden · Nutzwertanalyse/Scoring-Tabelle · Fall CTE)
    Wiederholung nach dem Leitner-Prinzip: richtige Antworten wandern eine Box weiter (längere Pause),
    falsche zurück auf Box 0 und kommen in derselben Runde noch einmal dran.
    Scoring-Tabelle (rechnen, Fehler finden, Gewichtungs-Labor) → nwa.js · Bewerbungs-Spiele → play.js */
@@ -2880,7 +3314,7 @@ const TYPE_LABEL = { flash: 'Karteikarte', mc: 'Auswahl', tf: 'Richtig / Falsch'
 const PRIO = c => (c.z ? 1 : 0);                 // Ergänzungen zuletzt
 const CARD = Object.fromEntries(CARDS.map(c => [c.id, c]));
 const TOPIC = Object.fromEntries(TOPICS.map(t => [t.id, t]));
-const APP_VERSION = '1.0 · Stand 13.12.2026';
+const APP_VERSION = '1.1 · Stand 14.12.2026';
 
 // ───────────── Speicher ─────────────
 const defaults = () => ({
@@ -2888,6 +3322,7 @@ const defaults = () => ({
   faden: {}, memo: { n: 0, best: 0 }, hidden: {}, saved: {},
   nwa: { n: 0, perfect: 0, cells: 0, ok: 0 }, fixd: {}, nfx: { n: 0, perfect: 0, found: 0 }, nsp: { n: 0, ok: 0, best: 0 }, lab: {}, own: null,
   det: { n: 0, ok: 0, best: 0 }, cvd: { n: 0, perfect: 0, found: 0 }, bk: { n: 0, perfect: 0, done: {} },
+  fq: { n: 0, ok: 0, best: 0 }, et: { n: 0, ok: 0, best: 0, uni: 0 },
   settings: { theme: 'auto', vibrate: true, mins: 5, extra: false, cover: false },
 });
 let S = load();
@@ -2896,7 +3331,7 @@ function load() {
     const r = JSON.parse(localStorage.getItem(STORE));
     if (r) {
       const d = defaults();
-      return { ...d, ...r, streak: { ...d.streak, ...(r.streak || {}) }, settings: { ...d.settings, ...(r.settings || {}) }, best: { ...d.best, ...(r.best || {}) }, nwa: { ...d.nwa, ...(r.nwa || {}) }, fixd: { ...(r.fixd || {}) }, nfx: { ...d.nfx, ...(r.nfx || {}) }, nsp: { ...d.nsp, ...(r.nsp || {}) }, lab: { ...(r.lab || {}) }, det: { ...d.det, ...(r.det || {}) }, cvd: { ...d.cvd, ...(r.cvd || {}) }, bk: { ...d.bk, ...(r.bk || {}), done: { ...((r.bk || {}).done || {}) } }, kw: { ...d.kw, ...(r.kw || {}) }, faden: { ...(r.faden || {}) }, hidden: { ...(r.hidden || {}) }, saved: { ...(r.saved || {}) }, memo: { ...d.memo, ...(r.memo || {}) }, badges: { ...(r.badges || {}) } };
+      return { ...d, ...r, streak: { ...d.streak, ...(r.streak || {}) }, settings: { ...d.settings, ...(r.settings || {}) }, best: { ...d.best, ...(r.best || {}) }, nwa: { ...d.nwa, ...(r.nwa || {}) }, fixd: { ...(r.fixd || {}) }, nfx: { ...d.nfx, ...(r.nfx || {}) }, nsp: { ...d.nsp, ...(r.nsp || {}) }, lab: { ...(r.lab || {}) }, det: { ...d.det, ...(r.det || {}) }, fq: { ...d.fq, ...(r.fq || {}) }, et: { ...d.et, ...(r.et || {}) }, cvd: { ...d.cvd, ...(r.cvd || {}) }, bk: { ...d.bk, ...(r.bk || {}), done: { ...((r.bk || {}).done || {}) } }, kw: { ...d.kw, ...(r.kw || {}) }, faden: { ...(r.faden || {}) }, hidden: { ...(r.hidden || {}) }, saved: { ...(r.saved || {}) }, memo: { ...d.memo, ...(r.memo || {}) }, badges: { ...(r.badges || {}) } };
     }
   } catch (e) { /* privat/gesperrt */ }
   return defaults();
@@ -3032,6 +3467,9 @@ const BADGES = [
   { id: 'detektiv', e: '🕵️', n: 'Spürnase', d: 'Anschreiben-Detektiv mit mind. 9 von 10', t: () => S.det.best >= 9 },
   { id: 'doktor', e: '🩺', n: 'Lebenslauf-Doktor', d: '3 Lebensläufe fehlerfrei geheilt', t: () => S.cvd.perfect >= 3 },
   { id: 'baukasten', e: '🧱', n: 'Anzeigen-Architekt:in', d: `alle ${ADS.length} Anzeigen gebaut`, t: () => ADS.every(a => S.bk.done[a.id]) },
+  { id: 'fragen', e: '🗣️', n: 'Fair gefragt', d: '„Darf man das fragen?“ mit 10 von 10', t: () => S.fq.best >= 10 },
+  { id: 'etest', e: '🔢', n: 'Test bestanden', d: 'Einstellungstest mit mind. 9 von 10', t: () => S.et.best >= 9 },
+  { id: 'etuni', e: '📋', n: 'Testblatt geknackt', d: 'das ganze Testblatt der Präsentation richtig', t: () => S.et.uni >= ETEST.length + 1 },
   { id: 'memo', e: '🃏', n: 'Begriffe-Ass', d: 'Memory in höchstens 9 Zügen', t: () => S.memo.best > 0 && S.memo.best <= 9 },
   { id: 'alle', e: '🧭', n: 'Entdecker:in', d: `alle ${TOPICS.length} Themen geübt`, t: () => TOPICS.every(tp => CARDS.some(c => c.topic === tp.id && st(c.id).n > 0)) },
   { id: 'wissen', e: '🧠', n: 'Wissensriese', d: 'die Hälfte aller Karten sitzt', t: () => { const s = topicStats(eligible()); return s.l2 + s.l3 >= s.total / 2; } },
@@ -3086,12 +3524,12 @@ const view = () => $('#view');
 function go(h) { if (location.hash === h) route(); else location.hash = h; }
 function route() {
   const [name, arg] = location.hash.replace(/^#\/?/, '').split('/');
-  const focus = ['learn', 'blitz'].includes(name) || (['kreuz', 'memory', 'naufg', 'nfix', 'nsprint', 'detektiv', 'cvdoc', 'baukasten'].includes(name) && arg === 'run') || (name === 'faden' && !!arg);
+  const focus = ['learn', 'blitz'].includes(name) || (['kreuz', 'memory', 'naufg', 'nfix', 'nsprint', 'detektiv', 'cvdoc', 'baukasten', 'fragen', 'etest'].includes(name) && arg === 'run') || (name === 'faden' && !!arg);
   $('#app').classList.toggle('focus', focus);
-  const tab = { topic: 'topics', cards: 'topics', note: 'notes', kreuz: 'spiele', blitz: 'spiele', memory: 'spiele', detektiv: 'spiele', cvdoc: 'spiele', baukasten: 'spiele', naufg: 'scoring', nfix: 'scoring', nsprint: 'scoring', labor: 'scoring', eigene: 'scoring', faden: 'home', learn: 'home', merk: 'home', hidden: 'me' }[name] || name || 'home';
+  const tab = { topic: 'topics', cards: 'topics', note: 'notes', kreuz: 'spiele', blitz: 'spiele', memory: 'spiele', detektiv: 'spiele', cvdoc: 'spiele', baukasten: 'spiele', fragen: 'spiele', etest: 'spiele', naufg: 'scoring', nfix: 'scoring', nsprint: 'scoring', labor: 'scoring', eigene: 'scoring', faden: 'home', learn: 'home', merk: 'home', hidden: 'me' }[name] || name || 'home';
   document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
   clearInterval(blitz.timer);
-  const r = { '': home, home, topics, topic, cards: cardList, notes, note, me, learn: learnView, blitz: blitzView, spiele, kreuz: kwView, faden: fadenView, memory: memView, merk, hidden: hiddenView, scoring: scoringView, naufg: naufgView, nfix: nfixView, nsprint: nsprintView, labor: laborView, eigene: eigeneView, detektiv: detView, cvdoc: cvView, baukasten: bkView }[name || ''] || home;
+  const r = { '': home, home, topics, topic, cards: cardList, notes, note, me, learn: learnView, blitz: blitzView, spiele, kreuz: kwView, faden: fadenView, memory: memView, merk, hidden: hiddenView, scoring: scoringView, naufg: naufgView, nfix: nfixView, nsprint: nsprintView, labor: laborView, eigene: eigeneView, detektiv: detView, cvdoc: cvView, baukasten: bkView, fragen: fqView, etest: etView }[name || ''] || home;
   r(arg);
   if (!focus) window.scrollTo(0, 0);
 }
@@ -3133,6 +3571,8 @@ function home() {
     <button class="tile" data-go="#/cvdoc"><div class="ti c5"><span class="emo">🩺</span></div><b>Lebenslauf-Doktor</b><span>Fehler im Lebenslauf finden und erklären</span></button>
     <button class="tile" data-go="#/baukasten"><div class="ti c6"><span class="emo">🧱</span></div><b>Anzeigen-Baukasten</b><span>5 Bausteine zusammensetzen + AGG-Check</span></button>
     <button class="tile" data-go="#/labor"><div class="ti c2"><span class="emo">⚗️</span></div><b>Gewichtungs-Labor</b><span>Wer gewinnt, wenn du anders gewichtest?</span></button>
+    <button class="tile" data-go="#/fragen"><div class="ti c1"><span class="emo">🗣️</span></div><b>Darf man das fragen?</b><span>Zulässig oder unzulässig – Fragebogen und Gespräch${S.fq.n ? ` · Bestwert ${S.fq.best}/10` : ''}</span></button>
+    <button class="tile" data-go="#/etest"><div class="ti c3"><span class="emo">🔢</span></div><b>Einstellungstest</b><span>Zahlenreihen wie in der Präsentation – mit Stoppuhr</span></button>
   </div>
 
   <div class="sec-title">Heute</div>
@@ -3166,7 +3606,7 @@ function topics() {
 function topic(id) {
   const t = TOPIC[id]; if (!t) return go('#/topics');
   const cards = CARDS.filter(c => c.topic === id && shown(c)), s = topicStats(cards), nh = CARDS.filter(c => c.topic === id && S.hidden[c.id]).length;
-  const calc = { nwa: '🧮 Scoring-Tabelle rechnen', fall: '🏫 Die CTE-Tabelle selbst nachrechnen', fehler: '🕵️ Anschreiben-Detektiv spielen', zeilen: '🕵️ Anschreiben-Detektiv spielen', lebenslauf: '🩺 Lebenslauf-Doktor spielen', anz: '🧱 Anzeigen-Baukasten' }[id];
+  const calc = { nwa: '🧮 Scoring-Tabelle rechnen', fall: '🏫 Die CTE-Tabelle selbst nachrechnen', fehler: '🕵️ Anschreiben-Detektiv spielen', zeilen: '🕵️ Anschreiben-Detektiv spielen', lebenslauf: '🩺 Lebenslauf-Doktor spielen', anz: '🧱 Anzeigen-Baukasten', auswahl: '🗣️ Darf man das fragen?' }[id];
   view().innerHTML = `<div class="top"><button class="iconbtn" onclick="history.back()">${ico('back')}</button><h2>${t.name}</h2></div>
   <div class="card topic-hero"><div class="artbox">${Art.svg(t.art)}</div><p>${t.desc}</p>
     <div class="ringrow" style="justify-content:center;margin:14px 0 6px">${ring(s.mastery, 'Wissen', 86)}<div class="kpis" style="max-width:240px"><div class="kpi"><b>${s.total}</b><span>Karten</span></div><div class="kpi"><b>${s.due}</b><span>fällig</span></div><div class="kpi"><b>${s.neu}</b><span>neu</span></div></div></div>
@@ -3181,7 +3621,7 @@ function topic(id) {
   $('#ta').onclick = () => startLearn({ topic: id, all: true });
   $('#tn').onclick = () => go('#/note/' + TOPIC_NOTE[id]);
   $('#tc').onclick = () => go('#/cards/' + id);
-  const trx = $('#trx'); if (trx) trx.onclick = () => id === 'fall' ? naStart('cte') : go({ nwa: '#/scoring', fehler: '#/detektiv', zeilen: '#/detektiv', lebenslauf: '#/cvdoc', anz: '#/baukasten' }[id]);
+  const trx = $('#trx'); if (trx) trx.onclick = () => id === 'fall' ? naStart('cte') : go({ nwa: '#/scoring', fehler: '#/detektiv', zeilen: '#/detektiv', lebenslauf: '#/cvdoc', anz: '#/baukasten', auswahl: '#/fragen' }[id]);
 }
 function answerText(c) {
   if (c.t === 'flash' || c.t === 'say') return fmt(c.a);
@@ -3232,7 +3672,7 @@ function hiddenView() {
 // ───────────── Spickzettel = Mitschrift (mit Abdeck-Modus) ─────────────
 function notes() {
   view().innerHTML = `<div class="top"><h2>Spickzettel</h2></div>
-  <p class="muted" style="font-size:.86rem;margin:0 4px 12px">Die Unterlagen sauber aufbereitet – Infoblatt Bewerbungsmappe, Scoring-Tabelle aus dem Unterricht und der Fall CTE. Tipp: Mit <b>🙈 Abdecken</b> verschwinden die Fachbegriffe, und du sagst sie selbst auf.</p>
+  <p class="muted" style="font-size:.86rem;margin:0 4px 12px">Die Unterlagen sauber aufbereitet – Infoblatt Bewerbungsmappe, Präsentation zur Bewerberauswahl, Scoring-Tabelle aus dem Unterricht und der Fall CTE. Tipp: Mit <b>🙈 Abdecken</b> verschwinden die Fachbegriffe, und du sagst sie selbst auf.</p>
   <div class="tlist">${NOTES.map(n => `<button class="titem" data-n="${n.id}"><div class="thumb">${Art.svg(n.art)}</div><div class="grow"><b>${n.title}</b></div></button>`).join('')}</div>`;
   view().querySelectorAll('[data-n]').forEach(b => b.onclick = () => go('#/note/' + b.dataset.n));
 }
@@ -3243,6 +3683,7 @@ const RX_NOTE = {
   zeilen: ['🕵️ Anschreiben-Detektiv spielen', () => go('#/detektiv')],
   fehler: ['🕵️ Anschreiben-Detektiv spielen', () => go('#/detektiv')],
   lebenslauf: ['🩺 Lebenslauf-Doktor spielen', () => go('#/cvdoc')],
+  auswahl: ['🗣️ Darf man das fragen? – spielen', () => go('#/fragen')],
 };
 function note(id) {
   const i = NOTES.findIndex(n => n.id === id); if (i < 0) return go('#/notes');
@@ -3509,7 +3950,7 @@ function showResult() {
 function spiele() {
   view().innerHTML = `<div class="top"><h2>Üben &amp; Spielen</h2></div>
   <div class="tlist">
-    <button class="titem" data-go="#/faden"><div class="thumb emo">🧭</div><div class="grow"><b>Der rote Faden</b><div class="meta" style="margin:2px 0 0">6 Stationen: vom Personalbedarf bis zur Präsentation der Entscheidung – erst das große Ganze · ${fadenDone()}/${FADEN.length} geschafft</div></div><span class="go">${ico('play')}</span></button>
+    <button class="titem" data-go="#/faden"><div class="thumb emo">🧭</div><div class="grow"><b>Der rote Faden</b><div class="meta" style="margin:2px 0 0">${FADEN.length} Stationen: vom Personalbedarf bis zur Präsentation der Entscheidung – erst das große Ganze · ${fadenDone()}/${FADEN.length} geschafft</div></div><span class="go">${ico('play')}</span></button>
     <button class="titem" data-go="exam"><div class="thumb">${Art.svg('pruefung')}</div><div class="grow"><b>Prüfung simulieren</b><div class="meta" style="margin:2px 0 0">20 gemischte Fragen aus allen Themen, Note am Ende${S.best.exam != null ? ` · Bestwert ${S.best.exam}%` : ''}</div></div><span class="go">${ico('play')}</span></button>
   </div>
   <div class="sec-title">Bewerbungen unter der Lupe</div>
@@ -3517,6 +3958,11 @@ function spiele() {
     <button class="titem" data-go="#/detektiv"><div class="thumb">${Art.svg('brief')}</div><div class="grow"><b>Anschreiben-Detektiv</b><div class="meta" style="margin:2px 0 0">Sätze aus echten Anschreiben (auch Laura, Markus, Kevin): Welcher Fehler steckt drin?${S.det.n ? ` · Bestwert ${S.det.best}/10` : ''}</div></div><span class="go">${ico('play')}</span></button>
     <button class="titem" data-go="#/cvdoc"><div class="thumb">${Art.svg('cvdoc')}</div><div class="grow"><b>Lebenslauf-Doktor</b><div class="meta" style="margin:2px 0 0">Lücken, Unordnung, Angaben, die nicht hineingehören – tippe die Fehler an${S.cvd.n ? ` · ${S.cvd.perfect} geheilt` : ''}</div></div><span class="go">${ico('play')}</span></button>
     <button class="titem" data-go="#/baukasten"><div class="thumb">${Art.svg('baukasten')}</div><div class="grow"><b>Anzeigen-Baukasten</b><div class="meta" style="margin:2px 0 0">Stellenanzeige aus Schnipseln bauen – und den AGG-Stolperstein finden · ${ADS.filter(x => S.bk.done[x.id]).length}/${ADS.length}</div></div><span class="go">${ico('play')}</span></button>
+  </div>
+  <div class="sec-title">Bewerberauswahl</div>
+  <div class="tlist">
+    <button class="titem" data-go="#/fragen"><div class="thumb">${Art.svg('fragen')}</div><div class="grow"><b>Darf man das fragen?</b><div class="meta" style="margin:2px 0 0">Fragen aus Personalfragebogen und Vorstellungsgespräch: zulässig oder unzulässig?${S.fq.n ? ` · Bestwert ${S.fq.best}/10` : ''}</div></div><span class="go">${ico('play')}</span></button>
+    <button class="titem" data-go="#/etest"><div class="thumb">${Art.svg('etest')}</div><div class="grow"><b>Einstellungstest</b><div class="meta" style="margin:2px 0 0">Zahlenreihen und „Was passt nicht in die Reihe?“ – mit dem Testblatt aus der Präsentation${S.et.n ? ` · Bestwert ${S.et.best}/10` : ''}</div></div><span class="go">${ico('play')}</span></button>
   </div>
   <div class="sec-title">Begriffe</div>
   <div class="tlist">
@@ -3547,7 +3993,7 @@ function scoringCta() {
   return `<button class="card fd-cta rx-cta" id="scta"><div class="fd-cta-ic">⚖️</div><div class="grow"><b>Scoring-Tabelle rechnen</b><div class="muted" style="font-size:.84rem;line-height:1.35;margin-top:2px">${a.n ? `${a.n} Aufgabe${a.n === 1 ? '' : 'n'} gerechnet, ${a.perfect} fehlerfrei – dazu Fehler-Detektiv, Sprint und Gewichtungs-Labor.` : 'Gewichtung · Punkte = Ergebnis: Rechne die Nutzwertanalyse wie in der Prüfung – mit immer neuen Zahlen.'}</div><div class="bar" style="margin-top:9px"><i style="width:${Math.min(100, a.n / 5 * 100)}%"></i></div></div><div class="fd-cta-n">${a.n}</div></button>`;
 }
 function stoffBox() {
-  return `<div class="sec-title">Das kommt dran <span class="muted" style="font-weight:600;text-transform:none;letter-spacing:0">· laut Mitschrift</span></div><div class="card stoff">${STOFF.map(x => {
+  return `<div class="sec-title">Das kommt dran <span class="muted" style="font-weight:600;text-transform:none;letter-spacing:0">· laut Mitschrift &amp; Präsentation</span></div><div class="card stoff">${STOFF.map(x => {
     const cs = CARDS.filter(c => x.topics.includes(c.topic) && shown(c)), t = topicStats(cs), pct = t.total ? Math.round((t.l2 + t.l3) / t.total * 100) : 0;
     return `<button class="stoffi" data-stoff="${x.id}"><span class="se">${x.e}</span><span class="grow"><b>${x.t}</b><small>${x.sub} · ${cs.length} Karten</small><span class="prio-bar"><i style="width:${pct}%"></i></span></span><span class="sp">${pct}%</span></button>`;
   }).join('')}<div class="stoff-nl">🚫 Reflexion – laut Mitschrift nicht prüfungsrelevant</div></div>`;
@@ -3561,7 +4007,7 @@ function fadenView(arg) {
   fd = null;
   const done = fadenDone(), nextS = FADEN.find(s => !S.faden[s.id]) || FADEN[0];
   view().innerHTML = `<div class="top"><button class="iconbtn" onclick="location.hash='#/'">${ico('back')}</button><h2>Der rote Faden</h2></div>
-  <div class="card fd-hero"><div class="fd-emo">🧭</div><p style="margin:0"><b>Erst das große Ganze, dann die Details.</b> In 6 kurzen Stationen gehst du einmal durchs ganze Thema: vom Personalbedarf über Stellenanzeige und Bewerbungsmappe bis zur Scoring-Tabelle – und wie man die Entscheidung präsentiert.</p>
+  <div class="card fd-hero"><div class="fd-emo">🧭</div><p style="margin:0"><b>Erst das große Ganze, dann die Details.</b> In ${FADEN.length} kurzen Stationen gehst du einmal durchs ganze Thema: vom Personalbedarf über Stellenanzeige und Bewerbungsmappe bis zur Scoring-Tabelle und zum Vorstellungsgespräch – und wie man die Entscheidung präsentiert.</p>
     <div class="bar" style="margin-top:14px"><i style="width:${done / FADEN.length * 100}%"></i></div><div class="muted" style="font-size:.8rem;margin-top:6px">${done} von ${FADEN.length} Stationen geschafft · je ca. 2 Minuten</div></div>
   <ol class="fd-map">${FADEN.map((s, i) => { const r = S.faden[s.id]; return `<li class="${r ? 'done' : s === nextS ? 'next' : ''}"><button data-s="${s.id}"><span class="fd-dot">${r ? '✓' : i + 1}</span><span class="fd-txt"><b>${s.e} ${s.t}</b><small>${s.sub}</small></span><span class="fd-st">${r ? fadenStars(r) : ''}</span></button></li>`; }).join('')}</ol>
   <button class="btn primary big block" id="fgo">${done >= FADEN.length ? '🔁 Noch einmal von vorn' : done ? `Weiter mit Station ${FADEN.indexOf(nextS) + 1}` : '🚀 Los geht’s'}</button>

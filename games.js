@@ -4,6 +4,8 @@
    FEHLER / DET – Anschreiben-Detektiv: Welcher Fehler vom Infoblatt steckt im Satz?
    CVERR  – Lebenslauf-Doktor: mögliche Fehler im Lebenslauf
    ADS    – Anzeigen-Baukasten: Schnipsel den 5 Bausteinen zuordnen (+ AGG-Stolperstein)
+   FRAGEN – Darf man das fragen? Zulässige und unzulässige Fragen in Fragebogen und Vorstellungsgespräch
+   ETEST  – Einstellungstest: die Zahlenreihen vom Testblatt der Präsentation (mit Lösung und Regel)
    Alle Personen und Firmen außer dem Fall CTE sind erfunden. */
 
 const Kreuz = (() => {
@@ -28,6 +30,11 @@ const Kreuz = (() => {
     ['GLEICHBEHANDLUNG', 'Das G in der Mitte von AGG'],
     ['DIVERS', 'Das d in (m/w/d)'],
     ['DECKBLATT', 'Erste Seite in der Mappe'],
+    ['FRAGEBOGEN', 'Personal…: einheitliches Formular, das jeder Bewerber ausfüllt'],
+    ['ROLLENSPIEL', 'Übung im Assessmentcenter, z. B. ein Verkaufsgespräch'],
+    ['LICHTBILD', 'Gehört laut Präsentation zur vollständigen Bewerbung (Foto)'],
+    ['VORENTSCHEIDUNG', 'Die Einladung zum Gespräch gilt als erste …'],
+    ['FÜHRUNGSKRAFT', 'Für sie setzt man vor allem ein Assessmentcenter ein'],
     ['ANSCHREIBEN', 'Liegt lose obendrauf, nicht in der Mappe'],
     ['BÜROKLAMMER', 'Damit wird das Anschreiben oben festgesteckt'],
     ['LEBENSLAUF', 'Kommt direkt nach dem Deckblatt'],
@@ -201,3 +208,60 @@ const ADS = [
     agg: -1,
   },
 ];
+
+// ───────────── Darf man das fragen? ─────────────
+// [Frage, Stelle, zulässig?, Erklärung] – Faustregel: erlaubt ist, was für die Stelle wichtig ist; was das AGG schützt oder Privatsache ist, ist tabu
+const FRAGEN_STD = 'Techniker/in Konstruktion · Industriebetrieb';
+const FRAGEN = [
+  ['Wann können Sie die Arbeit frühestens aufnehmen?', FRAGEN_STD, true, 'Der Eintrittstermin ist für die Planung wichtig – er steht auch im Fragebogen der Präsentation.'],
+  ['Sind Sie zurzeit in ungekündigter Stellung?', FRAGEN_STD, true, 'Wichtig für Kündigungsfrist und Eintrittstermin – steht so im Fragebogen der Präsentation.'],
+  ['Welche Gehaltsvorstellung haben Sie?', FRAGEN_STD, true, 'Der Gehaltswunsch darf gefragt werden (Fragebogen: „Gehaltswunsch?“).'],
+  ['Waren Sie schon einmal bei uns beschäftigt – z. B. als Aushilfe oder Praktikant?', FRAGEN_STD, true, 'Steht im Fragebogen der Präsentation – wichtig u. a. für befristete Verträge.'],
+  ['Leiden Sie an einer Krankheit, die Ihre Arbeitsfähigkeit für genau diese Stelle einschränkt oder andere gefährdet?', FRAGEN_STD, true, 'Zulässig, weil die Frage auf die Stelle bezogen ist – so steht sie auch im Fragebogen.'],
+  ['Wären Sie mit einer ärztlichen Eignungsuntersuchung einverstanden?', FRAGEN_STD, true, 'Die Bereitschaft dazu darf abgefragt werden – steht so im Fragebogen der Präsentation.'],
+  ['Mit welchen 3D-CAD-Programmen haben Sie schon konstruiert?', FRAGEN_STD, true, 'Eine fachliche Frage zur Stelle – immer zulässig.'],
+  ['Sind Sie bereit, mehrmals im Monat zu Kunden zu reisen?', FRAGEN_STD, true, 'Reisebereitschaft ist ein mögliches Auswahlkriterium (Präsentation) – wenn die Stelle es verlangt, darf man fragen.'],
+  ['Unterliegen Sie einem Wettbewerbsverbot Ihres bisherigen Arbeitgebers?', FRAGEN_STD, true, 'Das betrifft direkt die neue Tätigkeit – zulässig.'],
+  ['Sind Sie wegen Verkehrsdelikten vorbestraft?', 'Berufskraftfahrer/in · Spedition', true, 'Nach Vorstrafen darf nur gefragt werden, wenn sie für die Stelle wichtig sind – bei Berufskraftfahrern sind Verkehrsdelikte das.'],
+  ['Sind Sie wegen Diebstahl oder Betrug vorbestraft?', 'Kassierer/in · Bank', true, 'Wer mit fremdem Geld umgeht, muss vertrauenswürdig sein – Vermögensdelikte sind hier für die Stelle wichtig.'],
+  ['Haben Sie einen gültigen Führerschein der Klasse B?', 'Servicetechniker/in im Außendienst mit Firmenwagen', true, 'Für diese Stelle braucht man den Führerschein – also darf man fragen.'],
+  ['Sind Sie schwanger?', FRAGEN_STD, false, 'Unzulässig – sie würde Frauen wegen ihres Geschlechts benachteiligen (AGG).'],
+  ['Planen Sie in nächster Zeit Kinder?', FRAGEN_STD, false, 'Familienplanung ist Privatsache – und benachteiligt vor allem Frauen (AGG).'],
+  ['Welcher Religion gehören Sie an?', FRAGEN_STD, false, 'Religion ist durch das AGG geschützt – nur bei kirchlichen Arbeitgebern kann das anders sein.'],
+  ['Sind Sie Mitglied einer Gewerkschaft?', FRAGEN_STD, false, 'Unzulässig – niemand darf wegen einer Gewerkschaftsmitgliedschaft benachteiligt werden.'],
+  ['Welche Partei wählen Sie?', FRAGEN_STD, false, 'Die politische Einstellung ist Privatsache – außer man bewirbt sich z. B. bei einer Partei.'],
+  ['Welche Krankheiten hatten Sie in den letzten fünf Jahren?', FRAGEN_STD, false, 'Zu allgemein – erlaubt sind nur Fragen nach Krankheiten, die die Arbeit auf dieser Stelle einschränken.'],
+  ['Wollen Sie demnächst heiraten?', FRAGEN_STD, false, 'Heiratspläne sind Privatsache und haben mit der Eignung nichts zu tun.'],
+  ['Aus welchem Land stammt Ihre Familie?', FRAGEN_STD, false, 'Die ethnische Herkunft ist durch das AGG geschützt.'],
+  ['Wie alt sind Sie – passen Sie überhaupt in unser junges Team?', FRAGEN_STD, false, 'Benachteiligung wegen des Alters – nach dem AGG verboten.'],
+  ['Sind Sie wegen zu schnellen Fahrens vorbestraft?', 'Konstrukteur/in im Büro', false, 'Hat mit der Stelle nichts zu tun – nach Vorstrafen darf nur gefragt werden, wenn sie für die Stelle wichtig sind.'],
+  ['Haben Sie Schulden oder laufende Kredite?', FRAGEN_STD, false, 'Vermögensverhältnisse gehen den Arbeitgeber nichts an – außer bei Stellen mit Geld und besonderem Vertrauen.'],
+  ['Sind Sie als schwerbehindert anerkannt?', FRAGEN_STD, false, 'Die Anmerkung im Fragebogen der Präsentation sagt: Zulässigkeit strittig – wohl unzulässig (Benachteiligung wegen Behinderung).'],
+];
+
+// ───────────── Einstellungstest: Testblatt aus der Präsentation ─────────────
+// [Zahlenreihe, nächste Zahl, Regel]
+const ETEST = [
+  [[2, 4, 6, 8, 10], 12, '+2'],
+  [[5, 3, 1, -1, -3], -5, '−2'],
+  [[1, 2, 4, 8, 16], 32, '·2'],
+  [[8, 4, 6, 3, 5], 2.5, ':2 und +2 im Wechsel'],
+  [[243, 81, 27, 9, 3], 1, ':3'],
+  [[0.2, 1, 5, 25, 125], 625, '·5'],
+  [[20, 18, 36, 33, 99], 95, '−2, ·2, −3, ·3, −4'],
+  [[12, 13, 11, 14, 10], 15, '+1, −2, +3, −4, +5'],
+  [[1, 2, 6, 24, 120], 720, '·2, ·3, ·4, ·5, ·6'],
+  [[30, 60, 20, 80, 16], 96, '·2, :3, ·4, :5, ·6'],
+  [[3, 3, 5, 15, 19], 95, '·1, +2, ·3, +4, ·5'],
+  [[23, 20, 24, 19, 25], 18, '−3, +4, −5, +6, −7'],
+  [[300, 150, 152, 76, 78], 39, ':2 und +2 im Wechsel'],
+  [[4, 5, 7, 10, 14], 19, '+1, +2, +3, +4, +5'],
+  [[8, 13, 20, 29, 40], 53, '+5, +7, +9, +11, +13'],
+  [[55, 11, 110, 33, 220], 99, 'zwei Reihen im Wechsel: 55 → 110 → 220 (·2) und 11 → 33 → 99 (·3)'],
+  [[24, 98, 37, 24, 98], 37, 'die Gruppe 24 · 98 · 37 wiederholt sich'],
+  [[24, 21, 63, 60, 180], 177, '−3 und ·3 im Wechsel'],
+  [[1, 2, 3, 5, 7, 11, 13], 17, 'Primzahlen (vorne mit der 1)'],
+  [[27, 23, 46, 43, 86], 84, '−4, ·2, −3, ·2, −2'],
+];
+// Aufgabe 2 vom Testblatt: „Was passt nicht in die Reihe?“ – Kästchen als [oben links, oben rechts, unten links, unten rechts]
+const ETEST_L = { boxes: [['C', 'D', 'F', 'E'], ['G', 'H', 'J', 'I'], ['K', 'L', 'N', 'M'], ['O', 'P', 'Q', 'R'], ['S', 'T', 'V', 'U']], odd: 3, why: 'In (d) stehen die Buchstaben zeilenweise (O P / Q R) – in allen anderen Kästchen laufen sie im Uhrzeigersinn.' };

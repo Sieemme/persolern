@@ -2,7 +2,9 @@
 /* Bewerbungs-Spiele (Reiter „Spiele“)
    · Anschreiben-Detektiv: Welcher Fehler vom Infoblatt steckt im Satz? (Sätze u. a. aus den CTE-Anschreiben)
    · Lebenslauf-Doktor: In einem Lebenslauf stecken Fehler – antippen und behandeln
-   · Anzeigen-Baukasten: Schnipsel den 5 Bausteinen zuordnen, danach den AGG-Stolperstein finden */
+   · Anzeigen-Baukasten: Schnipsel den 5 Bausteinen zuordnen, danach den AGG-Stolperstein finden
+   · Darf man das fragen? Zulässige und unzulässige Fragen in Personalfragebogen und Vorstellungsgespräch
+   · Einstellungstest: Zahlenreihen und „Was passt nicht in die Reihe?“ – wie das Testblatt der Präsentation, mit Stoppuhr */
 
 // ───────────── Anschreiben-Detektiv ─────────────
 let det = null;
@@ -281,4 +283,207 @@ function bkCheck() {
   save(); vib(right === n ? 16 : [30, 40, 30]);
   bkDraw();
   setTimeout(() => { const b = $('#bkn'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 60);
+}
+
+// ───────────── Darf man das fragen? ─────────────
+let frq = null;
+function fqView(arg) {
+  if (arg === 'run') return frq ? fqDraw() : location.replace('#/fragen');
+  frq = null;
+  const d = S.fq;
+  view().innerHTML = `<div class="top"><button class="iconbtn" onclick="location.hash='#/spiele'">${ico('back')}</button><h2>Darf man das fragen?</h2></div>
+  <div class="card nt-hero" style="text-align:center"><div class="artbox" style="max-width:210px;margin:0 auto">${Art.svg('fragen')}</div>
+    <p style="margin:12px 0 0">Personalfragebogen und Vorstellungsgespräch: <b>Nicht jede Frage ist erlaubt.</b> 10 Fragen – <b>zulässig</b> oder <b>unzulässig</b>? Achte auf die <b>Stelle</b>: Manche Frage ist nur bei bestimmten Stellen erlaubt.</p>
+    <div class="statgrid" style="margin-top:14px"><div class="stat"><b>${d.n}</b><span>Runden</span></div><div class="stat"><b>${d.best}/10</b><span>Bestwert</span></div><div class="stat"><b>${d.ok}</b><span>richtig gesamt</span></div></div></div>
+  <button class="btn primary big block" id="fqs" style="margin-top:14px">🗣️ Gespräch starten</button>
+  <button class="btn ghost block" id="fqn" style="margin-top:8px">${ico('book')} Spickzettel: Bewerberauswahl</button>`;
+  $('#fqs').onclick = fqStart;
+  $('#fqn').onclick = () => go('#/note/auswahl');
+}
+function fqStart() {
+  const k = R(4, 6);
+  frq = { items: shuffle([...shuffle(FRAGEN.filter(f => f[2])).slice(0, k), ...shuffle(FRAGEN.filter(f => !f[2])).slice(0, 10 - k)]), i: 0, ok: 0, xp: 0, streak: 0, wrong: [], answered: false };
+  go('#/fragen/run');
+}
+function fqDraw() {
+  if (frq.i >= frq.items.length) return fqResult();
+  $('#app').classList.add('focus');
+  frq.answered = false;
+  const [q, job, yes, why] = frq.items[frq.i];
+  const score = () => `<span class="pts">🗣️ ${frq.ok} richtig</span><span>${frq.streak >= 2 ? `🔥 ${frq.streak} in Folge` : ''}</span>`;
+  view().innerHTML = `<div class="sbar"><button class="iconbtn" id="fqx">${ico('x')}</button><div class="bar"><i style="width:${frq.i / frq.items.length * 100}%"></i></div><div class="cnt">${frq.i + 1}/${frq.items.length}</div></div>
+    <div class="dscore">${score()}</div>
+    <div class="qcard"><div class="letter"><div class="lsrc">Stelle: ${job}</div><div class="ltxt">„${q}“</div></div>
+      <div class="q" style="margin-top:14px">Darf der Arbeitgeber das fragen?</div>
+      <div class="opts" id="fqo"><button class="opt" data-v="1"><span class="lt">✅</span><span>zulässig</span></button><button class="opt" data-v="0"><span class="lt">🚫</span><span>unzulässig</span></button></div></div>
+    <div class="actions" id="fqa"></div>`;
+  $('#fqx').onclick = () => modal('Gespräch beenden?', 'Die bisher beantworteten Fragen bleiben gezählt.', [['Weiter', 'btn', null], ['Beenden', 'btn bad', () => { frq.items = frq.items.slice(0, frq.i + (frq.answered ? 1 : 0)); fqResult(); }]]);
+  const box = $('#fqo');
+  box.onclick = e => {
+    const b = e.target.closest('.opt'); if (!b || box.classList.contains('locked')) return;
+    const ok = (b.dataset.v === '1') === yes;
+    box.classList.add('locked'); frq.answered = true;
+    box.querySelectorAll('.opt').forEach(o => o.classList.add((o.dataset.v === '1') === yes ? 'ok' : o === b ? 'no' : 'dim'));
+    if (ok) { frq.ok++; frq.streak++; S.fq.ok++; } else { frq.streak = 0; frq.wrong.push(frq.items[frq.i]); }
+    $('.dscore').innerHTML = score();
+    const xp = ok ? 5 + (frq.streak >= 3 ? 2 : 0) : 1; frq.xp += xp; addXP(xp); flyXP('+' + xp); logAnswer(ok); save(); vib(ok ? 12 : [30, 40, 30]);
+    $('#fqa').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><b class="h">${ok ? pick(['Richtig! ✅', 'Genau so! ⚖️', 'Sauber erkannt! 🎯']) : 'Leider daneben'}</b><div><b>${yes ? 'Zulässig' : 'Unzulässig'}</b> – ${why}</div></div>
+      <button class="btn primary big block" id="fqnx">${frq.i + 1 < frq.items.length ? 'Nächste Frage' : 'Ergebnis ansehen'}</button>`;
+    $('#fqnx').onclick = () => { frq.i++; fqDraw(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    setTimeout(() => $('#fqnx') && $('#fqnx').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+  };
+}
+function fqResult() {
+  const n = frq.items.length, pct = n ? Math.round(frq.ok / n * 100) : 0;
+  if (!frq.saved) { frq.saved = true; if (n) { S.fq.n++; if (n === 10) S.fq.best = Math.max(S.fq.best, frq.ok); } save(); }
+  $('#app').classList.remove('focus');
+  view().innerHTML = `<div class="result"><div class="big-emoji">${pct >= 90 ? '🏆' : pct >= 70 ? '⚖️' : '🗣️'}</div><h2>${pct >= 90 ? 'Fair und rechtssicher!' : pct >= 70 ? 'Gut gefragt!' : n ? 'Noch mal üben!' : 'Gespräch beendet'}</h2><div class="muted">Darf man das fragen?</div>
+    ${ring(pct, 'richtig', 150)}
+    <div class="statgrid"><div class="stat"><b>${frq.ok}/${n}</b><span>richtig</span></div><div class="stat"><b>+${frq.xp}</b><span>XP</span></div><div class="stat"><b>${S.fq.best}/10</b><span>Bestwert</span></div></div>
+    <div style="text-align:left;margin-top:14px">${ex('Merke: Auf eine <b>unzulässige</b> Frage darf der Bewerber falsch antworten („Recht zur Lüge“). Falsche Antworten auf <b>zulässige</b> Fragen können zur Anfechtung des Arbeitsvertrags führen.')}</div>
+    <div class="stack" style="margin-top:18px"><button class="btn primary big block" id="fqag">Neue Runde</button><button class="btn ghost block" id="fqh">Zurück zu den Spielen</button></div>
+    ${frq.wrong.length ? `<div class="wrongs"><div class="sec-title">Zum Nachlesen</div>${frq.wrong.map(([q, job, yes, why]) => `<div class="wrong"><div class="wq">„${q}“ <small class="muted">(${job})</small></div><div class="wa"><b>${yes ? 'Zulässig' : 'Unzulässig'}</b> – ${why}</div></div>`).join('')}</div>` : ''}</div>`;
+  if (pct >= 80 && n) confetti();
+  $('#fqag').onclick = fqStart;
+  $('#fqh').onclick = () => { frq = null; go('#/spiele'); };
+  checkBadges();
+}
+
+// ───────────── Einstellungstest ─────────────
+let etst = null, etTimer = null;
+const ET_KEYS = ['7', '8', '9', 'del', '4', '5', '6', '-', '1', '2', '3', ',', '0', 'ok'];
+const ET_PAT = { uhr: [0, 1, 3, 2], gegen: [0, 2, 3, 1], zeile: [0, 1, 2, 3] };   // Buchstabe 1–4 → Feld (0 oben links, 1 oben rechts, 2 unten links, 3 unten rechts)
+const ET_PN = { uhr: 'im Uhrzeigersinn', gegen: 'gegen den Uhrzeigersinn', zeile: 'zeilenweise' };
+const etFmt = v => String(v).replace('.', ',').replace('-', '−');
+const etStop = () => { clearInterval(etTimer); etTimer = null; };
+const etClock = () => { const s = Math.floor(((etst && etst.t1) || Date.now()) / 1000 - (etst ? etst.t0 : Date.now()) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const etSol = it => it.k === 'z' ? `Lösung: <b>${etFmt(it.ans)}</b> – Regel: ${it.rule}` : `Lösung: <b>(${'abcde'[it.odd]})</b> – ${it.why}`;
+// Zufällige Zahlenreihe nach den Mustern des Testblatts
+function etGen() {
+  const s = []; let rule;
+  switch (R(0, 6)) {
+    case 0: { const a = R(2, 40), d = pick([-9, -8, -7, -6, -5, -4, -3, 3, 4, 5, 6, 7, 8, 9, 11, 12, 15]); for (let i = 0; i < 6; i++) s.push(a + i * d); rule = (d > 0 ? '+' : '−') + Math.abs(d); break; }
+    case 1: { const a = R(1, 5), r = pick([2, 3]); for (let i = 0; i < 6; i++) s.push(a * r ** i); rule = '·' + r; break; }
+    case 2: { const a = R(1, 20), d = R(1, 4), st = pick([1, 2]); s.push(a); for (let i = 0; i < 5; i++) s.push(s[i] + d + i * st); rule = `+${d}, +${d + st}, +${d + 2 * st} … (der Abstand wächst jedes Mal um ${st})`; break; }
+    case 3: { const a = R(1, 9), d = R(1, 5); s.push(a); for (let i = 0; i < 5; i++) s.push(i % 2 ? s[i] * 2 : s[i] + d); rule = `+${d} und ·2 im Wechsel`; break; }
+    case 4: { const a = R(10, 30), m = pick([1, 2]); s.push(a); for (let i = 0; i < 5; i++) s.push(s[i] + (i % 2 ? -1 : 1) * (i + 1) * m); rule = m === 1 ? '+1, −2, +3, −4, +5' : '+2, −4, +6, −8, +10'; break; }
+    case 5: { const a1 = R(2, 9), d1 = R(2, 6), a2 = R(25, 45), d2 = R(2, 5); for (let i = 0; i < 6; i++) s.push(i % 2 ? a2 - (i - 1) / 2 * d2 : a1 + i / 2 * d1); rule = `zwei Reihen im Wechsel: ${a1} → ${a1 + d1} → ${a1 + 2 * d1} (+${d1}) und ${a2} → ${a2 - d2} → ${a2 - 2 * d2} (−${d2})`; break; }
+    default: { const a = R(1, 3); s.push(a); for (let i = 0; i < 5; i++) s.push(s[i] * (i + 2)); rule = '·2, ·3, ·4, ·5, ·6'; }
+  }
+  return { k: 'z', seq: s.slice(0, 5), ans: s[5], rule };
+}
+// „Was passt nicht in die Reihe?“ – vier Kästchen folgen einem Muster, eins nicht
+function etLetters() {
+  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', st = R(0, 6), odd = R(0, 4), reg = pick(['uhr', 'gegen']), oth = pick(['uhr', 'gegen', 'zeile'].filter(x => x !== reg));
+  const boxes = [...Array(5)].map((_, i) => { const L = A.substr(st + i * 4, 4), g = []; ET_PAT[i === odd ? oth : reg].forEach((pos, j) => { g[pos] = L[j]; }); return g; });
+  const o = boxes[odd];
+  return { k: 'l', boxes, odd, why: `In (${'abcde'[odd]}) stehen die Buchstaben ${ET_PN[oth]} (${o[0]} ${o[1]} / ${o[2]} ${o[3]}) – in allen anderen Kästchen ${ET_PN[reg]}.` };
+}
+function etView(arg) {
+  if (arg === 'run') return etst ? etDraw() : location.replace('#/etest');
+  etStop(); etst = null;
+  const d = S.et, U = ETEST.length + 1;
+  view().innerHTML = `<div class="top"><button class="iconbtn" onclick="location.hash='#/spiele'">${ico('back')}</button><h2>Einstellungstest</h2></div>
+  <div class="card nt-hero" style="text-align:center"><div class="artbox" style="max-width:220px;margin:0 auto">${Art.svg('etest')}</div>
+    <p style="margin:12px 0 0">Wie im Beispiel aus der Präsentation: <b>Zahlenreihen logisch vervollständigen</b> und herausfinden, <b>was nicht in die Reihe passt</b>. Die Stoppuhr läuft mit – in echten Tests ist die Zeit knapp.</p>
+    <div class="statgrid" style="margin-top:14px"><div class="stat"><b>${d.n}</b><span>Tests</span></div><div class="stat"><b>${d.best}/10</b><span>Bestwert</span></div><div class="stat"><b>${d.uni}/${U}</b><span>Testblatt</span></div></div></div>
+  <button class="btn primary big block" id="ets" style="margin-top:14px">🔢 Test starten · 10 Aufgaben</button>
+  <button class="btn block" id="etu" style="margin-top:8px">🏫 Das Testblatt aus der Präsentation · ${U} Aufgaben</button>
+  <button class="btn ghost block" id="etn" style="margin-top:8px">${ico('book')} Spickzettel: Bewerberauswahl</button>`;
+  $('#ets').onclick = () => etStart(false);
+  $('#etu').onclick = () => etStart(true);
+  $('#etn').onclick = () => go('#/note/auswahl');
+}
+function etStart(uni) {
+  const sheet = e => ({ k: 'z', seq: e[0], ans: e[1], rule: e[2] });
+  const items = uni ? [...ETEST.map(sheet), { k: 'l', ...ETEST_L }]
+    : shuffle([...[...Array(6)].map(() => etGen()), ...shuffle(ETEST).slice(0, 2).map(sheet), etLetters(), etLetters()]);
+  etStop();
+  etst = { uni: !!uni, items, i: 0, ok: 0, xp: 0, wrong: [], t0: Date.now(), t1: 0, inp: '', answered: false };
+  etTimer = setInterval(() => { const c = $('#etclk'); if (!etst || !c) return etStop(); c.textContent = '⏱ ' + etClock(); }, 1000);
+  go('#/etest/run');
+}
+function etDraw() {
+  if (etst.i >= etst.items.length) return etResult();
+  $('#app').classList.add('focus');
+  const it = etst.items[etst.i];
+  etst.answered = false; etst.inp = '';
+  const head = `<div class="sbar"><button class="iconbtn" id="etx">${ico('x')}</button><div class="bar"><i style="width:${etst.i / etst.items.length * 100}%"></i></div><div class="cnt">${etst.i + 1}/${etst.items.length}</div></div>
+    <div class="dscore"><span class="pts">🔢 ${etst.ok} richtig</span><span id="etclk">⏱ ${etClock()}</span></div>`;
+  if (it.k === 'z') {
+    view().innerHTML = head + `<div class="qcard"><div class="q">Vervollständige die Zahlenreihe logisch.</div>
+      <div class="zr">${it.seq.map(v => `<span class="zn">${etFmt(v)}</span>`).join('')}<span class="zn q" id="etq">?</span></div>
+      <div class="keypad" id="etkp">${ET_KEYS.map(k => `<button data-k="${k}"${k === 'ok' ? ' class="ok"' : k === 'del' ? ' class="del"' : ''}${k === '0' || k === 'ok' ? ' style="grid-column:span 2"' : ''}>${{ del: '⌫', ok: 'Prüfen', '-': '±' }[k] || k}</button>`).join('')}</div></div>
+      <div class="actions" id="eta"></div>`;
+    $('#etkp').onclick = e => { const b = e.target.closest('button'); if (b) etKey(b.dataset.k); };
+  } else {
+    view().innerHTML = head + `<div class="qcard"><div class="q">Was passt nicht in die Reihe?</div>
+      <div class="lbx" id="etl">${it.boxes.map((g, j) => `<button class="lbox" data-j="${j}"><span class="lg">${g.map(ch => `<i>${ch}</i>`).join('')}</span><small>(${'abcde'[j]})</small></button>`).join('')}</div></div>
+      <div class="actions" id="eta"></div>`;
+    const box = $('#etl');
+    box.onclick = e => {
+      const b = e.target.closest('.lbox'); if (!b || box.classList.contains('locked')) return;
+      const j = +b.dataset.j;
+      box.classList.add('locked');
+      box.querySelectorAll('.lbox').forEach((o, k) => o.classList.add(k === it.odd ? 'ok' : o === b ? 'no' : 'dim'));
+      etAnswer(j === it.odd, `(${'abcde'[j]})`);
+    };
+  }
+  $('#etx').onclick = () => modal('Test beenden?', 'Die bisher gelösten Aufgaben bleiben gezählt.', [['Weiter', 'btn', null], ['Beenden', 'btn bad', () => { etst.items = etst.items.slice(0, etst.i + (etst.answered ? 1 : 0)); etResult(); }]]);
+}
+function etKey(k) {
+  if (!etst || etst.answered) return;
+  const it = etst.items[etst.i]; if (!it || it.k !== 'z') return;
+  let v = etst.inp;
+  if (k === 'del') v = v.slice(0, -1);
+  else if (k === '-') v = v.startsWith('-') ? v.slice(1) : '-' + v;
+  else if (k === ',') { if (!v.includes(',')) v = (/\d$/.test(v) ? v : v + '0') + ','; }
+  else if (k === 'ok') { if (/\d/.test(v)) etCheck(); else vib(20); return; }
+  else if (/^\d$/.test(k) && v.replace(/[-,]/g, '').length < 7) v += k;
+  etst.inp = v;
+  $('#etq').textContent = v ? etFmt(v) : '?';
+}
+function etCheck() {
+  const it = etst.items[etst.i], val = parseFloat(etst.inp.replace(',', '.')), ok = Math.abs(val - it.ans) < 1e-9;
+  const q = $('#etq'); q.classList.add(ok ? 'ok' : 'no');
+  if (!ok) q.innerHTML = `<s>${etFmt(etst.inp)}</s> ${etFmt(it.ans)}`;
+  $('#etkp').classList.add('locked');
+  etAnswer(ok, etFmt(etst.inp));
+}
+function etAnswer(ok, given) {
+  const it = etst.items[etst.i];
+  etst.answered = true;
+  if (ok) etst.ok++; else etst.wrong.push({ it, given });
+  $('.dscore .pts').textContent = `🔢 ${etst.ok} richtig`;
+  const xp = ok ? 5 : 1; etst.xp += xp; addXP(xp); flyXP('+' + xp); logAnswer(ok); save(); vib(ok ? 12 : [30, 40, 30]);
+  $('#eta').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><b class="h">${ok ? pick(['Richtig! ✅', 'Logisch! 🧠', 'Stark! 🎯']) : 'Leider falsch'}</b><div>${etSol(it)}</div></div>
+    <button class="btn primary big block" id="etnx">${etst.i + 1 < etst.items.length ? 'Nächste Aufgabe' : 'Ergebnis ansehen'}</button>`;
+  $('#etnx').onclick = () => { etst.i++; etDraw(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  setTimeout(() => $('#etnx') && $('#etnx').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+}
+// Tastatur am PC: Ziffern, Komma/Punkt, Minus, Rücktaste, Enter
+document.addEventListener('keydown', e => {
+  if (!etst || location.hash !== '#/etest/run' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (etst.answered) { if (e.key === 'Enter' && $('#etnx')) { e.preventDefault(); $('#etnx').click(); } return; }
+  const it = etst.items[etst.i]; if (!it || it.k !== 'z') return;
+  const k = { Backspace: 'del', Enter: 'ok', '-': '-', ',': ',', '.': ',' }[e.key] || (/^\d$/.test(e.key) ? e.key : null);
+  if (!k) return;
+  e.preventDefault(); etKey(k);
+});
+function etResult() {
+  etStop();
+  if (!etst.t1) etst.t1 = Date.now();
+  const n = etst.items.length, pct = n ? Math.round(etst.ok / n * 100) : 0, U = ETEST.length + 1;
+  if (!etst.saved) { etst.saved = true; if (n) { S.et.n++; S.et.ok += etst.ok; if (!etst.uni && n === 10) S.et.best = Math.max(S.et.best, etst.ok); if (etst.uni && n === U) S.et.uni = Math.max(S.et.uni, etst.ok); } save(); }
+  $('#app').classList.remove('focus');
+  view().innerHTML = `<div class="result"><div class="big-emoji">${pct >= 90 ? '🏆' : pct >= 70 ? '🧠' : '🔢'}</div><h2>${pct >= 90 ? 'Mit Bravour bestanden!' : pct >= 70 ? 'Bestanden!' : n ? 'Weiter trainieren!' : 'Test beendet'}</h2><div class="muted">${etst.uni ? 'Testblatt aus der Präsentation' : 'Einstellungstest'}</div>
+    ${ring(pct, 'richtig', 150)}
+    <div class="statgrid"><div class="stat"><b>${etst.ok}/${n}</b><span>richtig</span></div><div class="stat"><b>${etClock()}</b><span>Zeit</span></div><div class="stat"><b>+${etst.xp}</b><span>XP</span></div></div>
+    <div class="stack" style="margin-top:18px"><button class="btn primary big block" id="etag">${etst.uni ? 'Testblatt noch einmal' : 'Neuer Test'}</button><button class="btn ghost block" id="eth">Zurück zu den Spielen</button></div>
+    ${etst.wrong.length ? `<div class="wrongs"><div class="sec-title">Zum Nachlesen</div>${etst.wrong.map(({ it, given }) => `<div class="wrong"><div class="wq">${it.k === 'z' ? it.seq.map(etFmt).join(' · ') + ' · ?' : 'Was passt nicht? ' + it.boxes.map((g, j) => `(${'abcde'[j]}) ${g.join(' ')}`).join(' · ')}</div><div class="wa">Deine Antwort: ${given} · ${etSol(it)}</div></div>`).join('')}</div>` : ''}</div>`;
+  if (pct >= 80 && n) confetti();
+  const uni = etst.uni;
+  $('#etag').onclick = () => etStart(uni);
+  $('#eth').onclick = () => { etst = null; go('#/spiele'); };
+  checkBadges();
 }

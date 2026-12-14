@@ -1,6 +1,6 @@
 'use strict';
 /* PersoLern – Lern-App Personalbeschaffung & Bewerbung (Beschaffung intern/extern · Stellenanzeige · zwischen den Zeilen lesen ·
-   Bewerbungsmappe · Anschreiben · Lebenslauf · Nutzwertanalyse/Scoring-Tabelle · Fall CTE)
+   Bewerbungsmappe · Anschreiben · Lebenslauf · Bewerberauswahl-Methoden · Nutzwertanalyse/Scoring-Tabelle · Fall CTE)
    Wiederholung nach dem Leitner-Prinzip: richtige Antworten wandern eine Box weiter (längere Pause),
    falsche zurück auf Box 0 und kommen in derselben Runde noch einmal dran.
    Scoring-Tabelle (rechnen, Fehler finden, Gewichtungs-Labor) → nwa.js · Bewerbungs-Spiele → play.js */
@@ -15,7 +15,7 @@ const TYPE_LABEL = { flash: 'Karteikarte', mc: 'Auswahl', tf: 'Richtig / Falsch'
 const PRIO = c => (c.z ? 1 : 0);                 // Ergänzungen zuletzt
 const CARD = Object.fromEntries(CARDS.map(c => [c.id, c]));
 const TOPIC = Object.fromEntries(TOPICS.map(t => [t.id, t]));
-const APP_VERSION = '1.0 · Stand 13.12.2026';
+const APP_VERSION = '1.1 · Stand 14.12.2026';
 
 // ───────────── Speicher ─────────────
 const defaults = () => ({
@@ -23,6 +23,7 @@ const defaults = () => ({
   faden: {}, memo: { n: 0, best: 0 }, hidden: {}, saved: {},
   nwa: { n: 0, perfect: 0, cells: 0, ok: 0 }, fixd: {}, nfx: { n: 0, perfect: 0, found: 0 }, nsp: { n: 0, ok: 0, best: 0 }, lab: {}, own: null,
   det: { n: 0, ok: 0, best: 0 }, cvd: { n: 0, perfect: 0, found: 0 }, bk: { n: 0, perfect: 0, done: {} },
+  fq: { n: 0, ok: 0, best: 0 }, et: { n: 0, ok: 0, best: 0, uni: 0 },
   settings: { theme: 'auto', vibrate: true, mins: 5, extra: false, cover: false },
 });
 let S = load();
@@ -31,7 +32,7 @@ function load() {
     const r = JSON.parse(localStorage.getItem(STORE));
     if (r) {
       const d = defaults();
-      return { ...d, ...r, streak: { ...d.streak, ...(r.streak || {}) }, settings: { ...d.settings, ...(r.settings || {}) }, best: { ...d.best, ...(r.best || {}) }, nwa: { ...d.nwa, ...(r.nwa || {}) }, fixd: { ...(r.fixd || {}) }, nfx: { ...d.nfx, ...(r.nfx || {}) }, nsp: { ...d.nsp, ...(r.nsp || {}) }, lab: { ...(r.lab || {}) }, det: { ...d.det, ...(r.det || {}) }, cvd: { ...d.cvd, ...(r.cvd || {}) }, bk: { ...d.bk, ...(r.bk || {}), done: { ...((r.bk || {}).done || {}) } }, kw: { ...d.kw, ...(r.kw || {}) }, faden: { ...(r.faden || {}) }, hidden: { ...(r.hidden || {}) }, saved: { ...(r.saved || {}) }, memo: { ...d.memo, ...(r.memo || {}) }, badges: { ...(r.badges || {}) } };
+      return { ...d, ...r, streak: { ...d.streak, ...(r.streak || {}) }, settings: { ...d.settings, ...(r.settings || {}) }, best: { ...d.best, ...(r.best || {}) }, nwa: { ...d.nwa, ...(r.nwa || {}) }, fixd: { ...(r.fixd || {}) }, nfx: { ...d.nfx, ...(r.nfx || {}) }, nsp: { ...d.nsp, ...(r.nsp || {}) }, lab: { ...(r.lab || {}) }, det: { ...d.det, ...(r.det || {}) }, fq: { ...d.fq, ...(r.fq || {}) }, et: { ...d.et, ...(r.et || {}) }, cvd: { ...d.cvd, ...(r.cvd || {}) }, bk: { ...d.bk, ...(r.bk || {}), done: { ...((r.bk || {}).done || {}) } }, kw: { ...d.kw, ...(r.kw || {}) }, faden: { ...(r.faden || {}) }, hidden: { ...(r.hidden || {}) }, saved: { ...(r.saved || {}) }, memo: { ...d.memo, ...(r.memo || {}) }, badges: { ...(r.badges || {}) } };
     }
   } catch (e) { /* privat/gesperrt */ }
   return defaults();
@@ -167,6 +168,9 @@ const BADGES = [
   { id: 'detektiv', e: '🕵️', n: 'Spürnase', d: 'Anschreiben-Detektiv mit mind. 9 von 10', t: () => S.det.best >= 9 },
   { id: 'doktor', e: '🩺', n: 'Lebenslauf-Doktor', d: '3 Lebensläufe fehlerfrei geheilt', t: () => S.cvd.perfect >= 3 },
   { id: 'baukasten', e: '🧱', n: 'Anzeigen-Architekt:in', d: `alle ${ADS.length} Anzeigen gebaut`, t: () => ADS.every(a => S.bk.done[a.id]) },
+  { id: 'fragen', e: '🗣️', n: 'Fair gefragt', d: '„Darf man das fragen?“ mit 10 von 10', t: () => S.fq.best >= 10 },
+  { id: 'etest', e: '🔢', n: 'Test bestanden', d: 'Einstellungstest mit mind. 9 von 10', t: () => S.et.best >= 9 },
+  { id: 'etuni', e: '📋', n: 'Testblatt geknackt', d: 'das ganze Testblatt der Präsentation richtig', t: () => S.et.uni >= ETEST.length + 1 },
   { id: 'memo', e: '🃏', n: 'Begriffe-Ass', d: 'Memory in höchstens 9 Zügen', t: () => S.memo.best > 0 && S.memo.best <= 9 },
   { id: 'alle', e: '🧭', n: 'Entdecker:in', d: `alle ${TOPICS.length} Themen geübt`, t: () => TOPICS.every(tp => CARDS.some(c => c.topic === tp.id && st(c.id).n > 0)) },
   { id: 'wissen', e: '🧠', n: 'Wissensriese', d: 'die Hälfte aller Karten sitzt', t: () => { const s = topicStats(eligible()); return s.l2 + s.l3 >= s.total / 2; } },
@@ -221,12 +225,12 @@ const view = () => $('#view');
 function go(h) { if (location.hash === h) route(); else location.hash = h; }
 function route() {
   const [name, arg] = location.hash.replace(/^#\/?/, '').split('/');
-  const focus = ['learn', 'blitz'].includes(name) || (['kreuz', 'memory', 'naufg', 'nfix', 'nsprint', 'detektiv', 'cvdoc', 'baukasten'].includes(name) && arg === 'run') || (name === 'faden' && !!arg);
+  const focus = ['learn', 'blitz'].includes(name) || (['kreuz', 'memory', 'naufg', 'nfix', 'nsprint', 'detektiv', 'cvdoc', 'baukasten', 'fragen', 'etest'].includes(name) && arg === 'run') || (name === 'faden' && !!arg);
   $('#app').classList.toggle('focus', focus);
-  const tab = { topic: 'topics', cards: 'topics', note: 'notes', kreuz: 'spiele', blitz: 'spiele', memory: 'spiele', detektiv: 'spiele', cvdoc: 'spiele', baukasten: 'spiele', naufg: 'scoring', nfix: 'scoring', nsprint: 'scoring', labor: 'scoring', eigene: 'scoring', faden: 'home', learn: 'home', merk: 'home', hidden: 'me' }[name] || name || 'home';
+  const tab = { topic: 'topics', cards: 'topics', note: 'notes', kreuz: 'spiele', blitz: 'spiele', memory: 'spiele', detektiv: 'spiele', cvdoc: 'spiele', baukasten: 'spiele', fragen: 'spiele', etest: 'spiele', naufg: 'scoring', nfix: 'scoring', nsprint: 'scoring', labor: 'scoring', eigene: 'scoring', faden: 'home', learn: 'home', merk: 'home', hidden: 'me' }[name] || name || 'home';
   document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
   clearInterval(blitz.timer);
-  const r = { '': home, home, topics, topic, cards: cardList, notes, note, me, learn: learnView, blitz: blitzView, spiele, kreuz: kwView, faden: fadenView, memory: memView, merk, hidden: hiddenView, scoring: scoringView, naufg: naufgView, nfix: nfixView, nsprint: nsprintView, labor: laborView, eigene: eigeneView, detektiv: detView, cvdoc: cvView, baukasten: bkView }[name || ''] || home;
+  const r = { '': home, home, topics, topic, cards: cardList, notes, note, me, learn: learnView, blitz: blitzView, spiele, kreuz: kwView, faden: fadenView, memory: memView, merk, hidden: hiddenView, scoring: scoringView, naufg: naufgView, nfix: nfixView, nsprint: nsprintView, labor: laborView, eigene: eigeneView, detektiv: detView, cvdoc: cvView, baukasten: bkView, fragen: fqView, etest: etView }[name || ''] || home;
   r(arg);
   if (!focus) window.scrollTo(0, 0);
 }
@@ -268,6 +272,8 @@ function home() {
     <button class="tile" data-go="#/cvdoc"><div class="ti c5"><span class="emo">🩺</span></div><b>Lebenslauf-Doktor</b><span>Fehler im Lebenslauf finden und erklären</span></button>
     <button class="tile" data-go="#/baukasten"><div class="ti c6"><span class="emo">🧱</span></div><b>Anzeigen-Baukasten</b><span>5 Bausteine zusammensetzen + AGG-Check</span></button>
     <button class="tile" data-go="#/labor"><div class="ti c2"><span class="emo">⚗️</span></div><b>Gewichtungs-Labor</b><span>Wer gewinnt, wenn du anders gewichtest?</span></button>
+    <button class="tile" data-go="#/fragen"><div class="ti c1"><span class="emo">🗣️</span></div><b>Darf man das fragen?</b><span>Zulässig oder unzulässig – Fragebogen und Gespräch${S.fq.n ? ` · Bestwert ${S.fq.best}/10` : ''}</span></button>
+    <button class="tile" data-go="#/etest"><div class="ti c3"><span class="emo">🔢</span></div><b>Einstellungstest</b><span>Zahlenreihen wie in der Präsentation – mit Stoppuhr</span></button>
   </div>
 
   <div class="sec-title">Heute</div>
@@ -301,7 +307,7 @@ function topics() {
 function topic(id) {
   const t = TOPIC[id]; if (!t) return go('#/topics');
   const cards = CARDS.filter(c => c.topic === id && shown(c)), s = topicStats(cards), nh = CARDS.filter(c => c.topic === id && S.hidden[c.id]).length;
-  const calc = { nwa: '🧮 Scoring-Tabelle rechnen', fall: '🏫 Die CTE-Tabelle selbst nachrechnen', fehler: '🕵️ Anschreiben-Detektiv spielen', zeilen: '🕵️ Anschreiben-Detektiv spielen', lebenslauf: '🩺 Lebenslauf-Doktor spielen', anz: '🧱 Anzeigen-Baukasten' }[id];
+  const calc = { nwa: '🧮 Scoring-Tabelle rechnen', fall: '🏫 Die CTE-Tabelle selbst nachrechnen', fehler: '🕵️ Anschreiben-Detektiv spielen', zeilen: '🕵️ Anschreiben-Detektiv spielen', lebenslauf: '🩺 Lebenslauf-Doktor spielen', anz: '🧱 Anzeigen-Baukasten', auswahl: '🗣️ Darf man das fragen?' }[id];
   view().innerHTML = `<div class="top"><button class="iconbtn" onclick="history.back()">${ico('back')}</button><h2>${t.name}</h2></div>
   <div class="card topic-hero"><div class="artbox">${Art.svg(t.art)}</div><p>${t.desc}</p>
     <div class="ringrow" style="justify-content:center;margin:14px 0 6px">${ring(s.mastery, 'Wissen', 86)}<div class="kpis" style="max-width:240px"><div class="kpi"><b>${s.total}</b><span>Karten</span></div><div class="kpi"><b>${s.due}</b><span>fällig</span></div><div class="kpi"><b>${s.neu}</b><span>neu</span></div></div></div>
@@ -316,7 +322,7 @@ function topic(id) {
   $('#ta').onclick = () => startLearn({ topic: id, all: true });
   $('#tn').onclick = () => go('#/note/' + TOPIC_NOTE[id]);
   $('#tc').onclick = () => go('#/cards/' + id);
-  const trx = $('#trx'); if (trx) trx.onclick = () => id === 'fall' ? naStart('cte') : go({ nwa: '#/scoring', fehler: '#/detektiv', zeilen: '#/detektiv', lebenslauf: '#/cvdoc', anz: '#/baukasten' }[id]);
+  const trx = $('#trx'); if (trx) trx.onclick = () => id === 'fall' ? naStart('cte') : go({ nwa: '#/scoring', fehler: '#/detektiv', zeilen: '#/detektiv', lebenslauf: '#/cvdoc', anz: '#/baukasten', auswahl: '#/fragen' }[id]);
 }
 function answerText(c) {
   if (c.t === 'flash' || c.t === 'say') return fmt(c.a);
@@ -367,7 +373,7 @@ function hiddenView() {
 // ───────────── Spickzettel = Mitschrift (mit Abdeck-Modus) ─────────────
 function notes() {
   view().innerHTML = `<div class="top"><h2>Spickzettel</h2></div>
-  <p class="muted" style="font-size:.86rem;margin:0 4px 12px">Die Unterlagen sauber aufbereitet – Infoblatt Bewerbungsmappe, Scoring-Tabelle aus dem Unterricht und der Fall CTE. Tipp: Mit <b>🙈 Abdecken</b> verschwinden die Fachbegriffe, und du sagst sie selbst auf.</p>
+  <p class="muted" style="font-size:.86rem;margin:0 4px 12px">Die Unterlagen sauber aufbereitet – Infoblatt Bewerbungsmappe, Präsentation zur Bewerberauswahl, Scoring-Tabelle aus dem Unterricht und der Fall CTE. Tipp: Mit <b>🙈 Abdecken</b> verschwinden die Fachbegriffe, und du sagst sie selbst auf.</p>
   <div class="tlist">${NOTES.map(n => `<button class="titem" data-n="${n.id}"><div class="thumb">${Art.svg(n.art)}</div><div class="grow"><b>${n.title}</b></div></button>`).join('')}</div>`;
   view().querySelectorAll('[data-n]').forEach(b => b.onclick = () => go('#/note/' + b.dataset.n));
 }
@@ -378,6 +384,7 @@ const RX_NOTE = {
   zeilen: ['🕵️ Anschreiben-Detektiv spielen', () => go('#/detektiv')],
   fehler: ['🕵️ Anschreiben-Detektiv spielen', () => go('#/detektiv')],
   lebenslauf: ['🩺 Lebenslauf-Doktor spielen', () => go('#/cvdoc')],
+  auswahl: ['🗣️ Darf man das fragen? – spielen', () => go('#/fragen')],
 };
 function note(id) {
   const i = NOTES.findIndex(n => n.id === id); if (i < 0) return go('#/notes');
@@ -644,7 +651,7 @@ function showResult() {
 function spiele() {
   view().innerHTML = `<div class="top"><h2>Üben &amp; Spielen</h2></div>
   <div class="tlist">
-    <button class="titem" data-go="#/faden"><div class="thumb emo">🧭</div><div class="grow"><b>Der rote Faden</b><div class="meta" style="margin:2px 0 0">6 Stationen: vom Personalbedarf bis zur Präsentation der Entscheidung – erst das große Ganze · ${fadenDone()}/${FADEN.length} geschafft</div></div><span class="go">${ico('play')}</span></button>
+    <button class="titem" data-go="#/faden"><div class="thumb emo">🧭</div><div class="grow"><b>Der rote Faden</b><div class="meta" style="margin:2px 0 0">${FADEN.length} Stationen: vom Personalbedarf bis zur Präsentation der Entscheidung – erst das große Ganze · ${fadenDone()}/${FADEN.length} geschafft</div></div><span class="go">${ico('play')}</span></button>
     <button class="titem" data-go="exam"><div class="thumb">${Art.svg('pruefung')}</div><div class="grow"><b>Prüfung simulieren</b><div class="meta" style="margin:2px 0 0">20 gemischte Fragen aus allen Themen, Note am Ende${S.best.exam != null ? ` · Bestwert ${S.best.exam}%` : ''}</div></div><span class="go">${ico('play')}</span></button>
   </div>
   <div class="sec-title">Bewerbungen unter der Lupe</div>
@@ -652,6 +659,11 @@ function spiele() {
     <button class="titem" data-go="#/detektiv"><div class="thumb">${Art.svg('brief')}</div><div class="grow"><b>Anschreiben-Detektiv</b><div class="meta" style="margin:2px 0 0">Sätze aus echten Anschreiben (auch Laura, Markus, Kevin): Welcher Fehler steckt drin?${S.det.n ? ` · Bestwert ${S.det.best}/10` : ''}</div></div><span class="go">${ico('play')}</span></button>
     <button class="titem" data-go="#/cvdoc"><div class="thumb">${Art.svg('cvdoc')}</div><div class="grow"><b>Lebenslauf-Doktor</b><div class="meta" style="margin:2px 0 0">Lücken, Unordnung, Angaben, die nicht hineingehören – tippe die Fehler an${S.cvd.n ? ` · ${S.cvd.perfect} geheilt` : ''}</div></div><span class="go">${ico('play')}</span></button>
     <button class="titem" data-go="#/baukasten"><div class="thumb">${Art.svg('baukasten')}</div><div class="grow"><b>Anzeigen-Baukasten</b><div class="meta" style="margin:2px 0 0">Stellenanzeige aus Schnipseln bauen – und den AGG-Stolperstein finden · ${ADS.filter(x => S.bk.done[x.id]).length}/${ADS.length}</div></div><span class="go">${ico('play')}</span></button>
+  </div>
+  <div class="sec-title">Bewerberauswahl</div>
+  <div class="tlist">
+    <button class="titem" data-go="#/fragen"><div class="thumb">${Art.svg('fragen')}</div><div class="grow"><b>Darf man das fragen?</b><div class="meta" style="margin:2px 0 0">Fragen aus Personalfragebogen und Vorstellungsgespräch: zulässig oder unzulässig?${S.fq.n ? ` · Bestwert ${S.fq.best}/10` : ''}</div></div><span class="go">${ico('play')}</span></button>
+    <button class="titem" data-go="#/etest"><div class="thumb">${Art.svg('etest')}</div><div class="grow"><b>Einstellungstest</b><div class="meta" style="margin:2px 0 0">Zahlenreihen und „Was passt nicht in die Reihe?“ – mit dem Testblatt aus der Präsentation${S.et.n ? ` · Bestwert ${S.et.best}/10` : ''}</div></div><span class="go">${ico('play')}</span></button>
   </div>
   <div class="sec-title">Begriffe</div>
   <div class="tlist">
@@ -682,7 +694,7 @@ function scoringCta() {
   return `<button class="card fd-cta rx-cta" id="scta"><div class="fd-cta-ic">⚖️</div><div class="grow"><b>Scoring-Tabelle rechnen</b><div class="muted" style="font-size:.84rem;line-height:1.35;margin-top:2px">${a.n ? `${a.n} Aufgabe${a.n === 1 ? '' : 'n'} gerechnet, ${a.perfect} fehlerfrei – dazu Fehler-Detektiv, Sprint und Gewichtungs-Labor.` : 'Gewichtung · Punkte = Ergebnis: Rechne die Nutzwertanalyse wie in der Prüfung – mit immer neuen Zahlen.'}</div><div class="bar" style="margin-top:9px"><i style="width:${Math.min(100, a.n / 5 * 100)}%"></i></div></div><div class="fd-cta-n">${a.n}</div></button>`;
 }
 function stoffBox() {
-  return `<div class="sec-title">Das kommt dran <span class="muted" style="font-weight:600;text-transform:none;letter-spacing:0">· laut Mitschrift</span></div><div class="card stoff">${STOFF.map(x => {
+  return `<div class="sec-title">Das kommt dran <span class="muted" style="font-weight:600;text-transform:none;letter-spacing:0">· laut Mitschrift &amp; Präsentation</span></div><div class="card stoff">${STOFF.map(x => {
     const cs = CARDS.filter(c => x.topics.includes(c.topic) && shown(c)), t = topicStats(cs), pct = t.total ? Math.round((t.l2 + t.l3) / t.total * 100) : 0;
     return `<button class="stoffi" data-stoff="${x.id}"><span class="se">${x.e}</span><span class="grow"><b>${x.t}</b><small>${x.sub} · ${cs.length} Karten</small><span class="prio-bar"><i style="width:${pct}%"></i></span></span><span class="sp">${pct}%</span></button>`;
   }).join('')}<div class="stoff-nl">🚫 Reflexion – laut Mitschrift nicht prüfungsrelevant</div></div>`;
@@ -696,7 +708,7 @@ function fadenView(arg) {
   fd = null;
   const done = fadenDone(), nextS = FADEN.find(s => !S.faden[s.id]) || FADEN[0];
   view().innerHTML = `<div class="top"><button class="iconbtn" onclick="location.hash='#/'">${ico('back')}</button><h2>Der rote Faden</h2></div>
-  <div class="card fd-hero"><div class="fd-emo">🧭</div><p style="margin:0"><b>Erst das große Ganze, dann die Details.</b> In 6 kurzen Stationen gehst du einmal durchs ganze Thema: vom Personalbedarf über Stellenanzeige und Bewerbungsmappe bis zur Scoring-Tabelle – und wie man die Entscheidung präsentiert.</p>
+  <div class="card fd-hero"><div class="fd-emo">🧭</div><p style="margin:0"><b>Erst das große Ganze, dann die Details.</b> In ${FADEN.length} kurzen Stationen gehst du einmal durchs ganze Thema: vom Personalbedarf über Stellenanzeige und Bewerbungsmappe bis zur Scoring-Tabelle und zum Vorstellungsgespräch – und wie man die Entscheidung präsentiert.</p>
     <div class="bar" style="margin-top:14px"><i style="width:${done / FADEN.length * 100}%"></i></div><div class="muted" style="font-size:.8rem;margin-top:6px">${done} von ${FADEN.length} Stationen geschafft · je ca. 2 Minuten</div></div>
   <ol class="fd-map">${FADEN.map((s, i) => { const r = S.faden[s.id]; return `<li class="${r ? 'done' : s === nextS ? 'next' : ''}"><button data-s="${s.id}"><span class="fd-dot">${r ? '✓' : i + 1}</span><span class="fd-txt"><b>${s.e} ${s.t}</b><small>${s.sub}</small></span><span class="fd-st">${r ? fadenStars(r) : ''}</span></button></li>`; }).join('')}</ol>
   <button class="btn primary big block" id="fgo">${done >= FADEN.length ? '🔁 Noch einmal von vorn' : done ? `Weiter mit Station ${FADEN.indexOf(nextS) + 1}` : '🚀 Los geht’s'}</button>
